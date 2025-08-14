@@ -1,0 +1,181 @@
+Below is a sequenced set of small, focused sprint blocks. Each sprint has a clear goal, deliverables, and acceptance criteria to minimize ambiguity and avoid hallucinations. Keep each sprint strictly within scope; do not start a later sprint until all criteria of the current one are met.
+
+Sprint 0: Foundations and Data Model
+- Goal: Establish the minimal domain model and persistence.
+- Deliverables:
+  - Data schemas: Project, Task, Subtask, History, Recurrence.
+  - Task fields: id, project_id, type (time|priority), title, description, tags[], priority (H/M/L), status, due_datetime (nullable), recurrence (nullable), archived (bool), deleted (bool), created_at, updated_at.
+  - Subtask fields: id, task_id, title, status, due_datetime (nullable).
+  - History entries: id, task_id, event_type, from, to, timestamp.
+  - JSON import/export scaffolding (no UI).
+- Acceptance criteria:
+  - CRUD operations for projects and tasks pass unit tests.
+  - JSON export/import round-trips core fields, recurrence, and subtasks.
+  - Times stored in ISO 8601; global timezone auto-detected.
+
+Sprint 1: Minimal Kanban View (Projects and Statuses)
+- Goal: Render columns and basic task rows with statuses.
+- Deliverables:
+  - Columns = projects, manually draggable column order.
+  - Status swimlanes: To Do, In Progress, Completed (Completed collapsed with count).
+  - Create task modal with title, type selection, and minimal fields.
+  - Drag-and-drop: reorder within a status; move between statuses; move across columns.
+  - History logging for status and project moves.
+- Acceptance criteria:
+  - User can create projects and tasks and move tasks across statuses/columns.
+  - Completed swimlane collapsed by default and shows an accurate count.
+  - History entries are created for each move with timestamps.
+
+Sprint 2: Priority Tasks Behavior
+- Goal: Implement priority task sorting and fields.
+- Deliverables:
+  - Priority labels: High, Medium, Low for priority-type tasks.
+  - Default ordering: H → M → L, then manual drag order within a status.
+  - Filters for task type (time vs priority) and priority.
+- Acceptance criteria:
+  - Sorting rule verified by tests and in-UI behavior.
+  - Changing priority re-sorts within status.
+  - Filters correctly narrow visible tasks.
+
+Sprint 3: Time-Based Tasks Core
+- Goal: Add due dates, color thresholds, and overdue handling.
+- Deliverables:
+  - Due date/time field for time-type tasks.
+  - Color logic: normal → orange at 30 minutes before due → red at 1 hour past due.
+  - Overdue handling: auto-bump to top within status; auto-set status to To Do if not Completed; Overdue badge.
+  - Scheduled status indicator available (as a label/derived).
+- Acceptance criteria:
+  - Simulated clock proves color changes and auto-bump occur at exact thresholds.
+  - Overdue tasks not completed move to To Do automatically and display badge.
+  - Unit tests cover thresholds in minutes/hours/days granularity.
+
+Sprint 4: “Current Task Stack” Surfacing
+- Goal: Surface the current actionable time-based task per project.
+- Deliverables:
+  - Surfacing order: active window task (if start<=now<end) → earliest overdue → nearest upcoming.
+  - Time-based tasks outrank others in surfacing; within them, earliest due first.
+  - Visual indicator for “current” task bubble at the top of each project.
+- Acceptance criteria:
+  - Given mixed tasks, the correct task is surfaced as “current” at all times.
+  - Tie-breakers work deterministically.
+  - Unit tests simulate multiple overlapping cases.
+
+Sprint 5: Calendar View (Week and Month)
+- Goal: Provide calendar for time-based tasks and day-based navigation.
+- Deliverables:
+  - Week and Month calendar views.
+  - Selecting a day filters Kanban to that day’s time-based tasks.
+  - Day-based infinite scroll in lists for time items.
+  - Optional: drag-to-reschedule with 30-minute snap (behind a feature flag).
+- Acceptance criteria:
+  - Calendar correctly displays tasks on their due dates.
+  - Day selection filters Kanban accurately.
+  - Infinite scroll works for long day lists without performance degradation.
+
+Sprint 6: Subtasks and Checklists
+- Goal: Implement independent subtasks.
+- Deliverables:
+  - Subtasks with own status and optional due date.
+  - Subtask create/edit inline in task detail.
+  - No auto-completion of parent required.
+- Acceptance criteria:
+  - Subtasks can be created, completed, and edited independently.
+  - Parent shows subtask progress counts.
+  - Export/import includes subtasks.
+
+Sprint 7: Recurring Tasks
+- Goal: Support recurrence patterns and exceptions.
+- Deliverables:
+  - Patterns: Daily, Weekly, Monthly, Weekdays-only, Every N days/weeks.
+  - Per-occurrence edits/skips without affecting the series.
+  - Series visualization in task detail.
+- Acceptance criteria:
+  - New instances generate correctly over time.
+  - Skipping or editing a single occurrence does not change the series rule.
+  - Export/import preserves recurrence rules and exceptions.
+
+Sprint 8: Filtering, Search, and Presets
+- Goal: Robust filtering and saved views.
+- Deliverables:
+  - Filters by: date/day or range, priority, keyword (title/description/tags), status (To Do, In Progress, Completed, Scheduled, Overdue), type, project.
+  - Saved filter presets (e.g., Today, High Priority).
+  - Global quick search across title, description, tags.
+- Acceptance criteria:
+  - All filters combine correctly (AND semantics, with clear UX).
+  - Presets can be saved, applied, renamed, deleted.
+  - Search returns relevant results with highlighted matches.
+
+Sprint 9: Archive, Delete, and Undo
+- Goal: Safe state transitions and recoverability.
+- Deliverables:
+  - “Clear completed” archives tasks; archive view with restore.
+  - Permanent delete action with 10-second undo snackbar.
+  - Deleted state separated from archived; deleted is final after undo window.
+- Acceptance criteria:
+  - Archived tasks disappear from active views but are searchable and restorable.
+  - Undo works within 10 seconds for deletions and restores the exact item state.
+  - JSON export includes archived state; deletes are excluded by default (configurable).
+
+Sprint 10: Import/Export JSON
+- Goal: Solidify data exchange.
+- Deliverables:
+  - JSON export: projects, tasks (core fields), subtasks, recurrence, history (optional).
+  - JSON import: safe handling of ID collisions (regenerate or map).
+  - Versioned schema with compatibility notes.
+- Acceptance criteria:
+  - Export → Import round-trip preserves all required data.
+  - Meaningful errors for malformed files.
+  - Large file import handles at least N tasks without UI freeze.
+
+Sprint 11: Performance and Virtualization
+- Goal: Keep UI responsive with scale.
+- Deliverables:
+  - Virtualized lists for long columns and Completed/Archive views.
+  - Efficient queries for filters and calendar rendering.
+  - Background timers for color/overdue updates.
+- Acceptance criteria:
+  - Columns with thousands of tasks remain smooth (target 60fps scrolling).
+  - Memory usage stays within acceptable bounds for N tasks.
+  - Timer updates do not block UI.
+
+Sprint 12: Accessibility and Mobile
+- Goal: Usability across devices and assistive tech.
+- Deliverables:
+  - Keyboard navigation: N=new, Enter=open, Space=toggle status, Cmd/Ctrl+K quick search, ↑↓ navigate; focus outlines and ARIA roles.
+  - Mobile compact layout: view/create/edit tasks; change status via tap/long-press.
+- Acceptance criteria:
+  - Key actions are operable by keyboard only.
+  - Mobile UI supports core flows without layout breaks.
+  - Basic screen reader labels for columns, statuses, and tasks.
+
+Sprint 13: Notifications (WhatsApp Optional)
+- Goal: Integrate or gracefully skip notifications.
+- Deliverables:
+  - WhatsApp notifications for time tasks at configured times (if integration available).
+  - If unavailable, no fallback (UI color/badge still applies).
+  - Configuration screen to enable/disable WhatsApp.
+- Acceptance criteria:
+  - Notifications fire at expected times in integration environments.
+  - When disabled/unavailable, system operates without errors; UI indicators remain.
+
+Sprint 14: Polishing and Acceptance Tests
+- Goal: Final QA and polish.
+- Deliverables:
+  - End-to-end tests covering creation, sorting, surfacing, overdue, recurrence, archive/delete/undo, calendar filtering.
+  - Final bug fixes and UX refinements (copy, empty states, loading states).
+- Acceptance criteria:
+  - All acceptance criteria from prior sprints pass.
+  - No critical or high-severity defects remain.
+  - Documentation includes user guide and JSON schema references.
+
+Out-of-scope and guardrails per sprint
+- Do not add attachments, multi-user features, or additional metadata unless a sprint explicitly includes it.
+- Keep notification fallback out of scope (by requirement).
+- Defer custom color thresholds UI until a dedicated enhancement sprint.
+
+Optional enhancement sprints (post-MVP)
+- E1: Customizable color thresholds and quiet hours.
+- E2: Advanced recurrence (RRULE), calendar drag-reschedule with conflict detection.
+- E3: Bulk edit and multi-select across columns.
+- E4: Tag color-coding and tag management.
+- E5: Cloud sync and end-to-end encryption.

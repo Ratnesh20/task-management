@@ -1,0 +1,8 @@
+/* Reuse the same modal styles as CreateTaskModal */
+@import './CreateTaskModal.css';
+
+.project-form {
+  padding: 1.5rem;
+}
+
+/* Any project-specific overrides can go here */

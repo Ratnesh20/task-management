@@ -1,0 +1,12 @@
+Sprint 1: Minimal Kanban View (Projects and Statuses)
+- Goal: Render columns and basic task rows with statuses.
+- Deliverables:
+  - Columns = projects, manually draggable column order.
+  - Status swimlanes: To Do, In Progress, Completed (Completed collapsed with count).
+  - Create task modal with title, type selection, and minimal fields.
+  - Drag-and-drop: reorder within a status; move between statuses; move across columns.
+  - History logging for status and project moves.
+- Acceptance criteria:
+  - User can create projects and tasks and move tasks across statuses/columns.
+  - Completed swimlane collapsed by default and shows an accurate count.
+  - History entries are created for each move with timestamps.

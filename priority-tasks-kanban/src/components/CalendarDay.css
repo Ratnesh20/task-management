@@ -1,0 +1,397 @@
+.calendar-day {
+  background: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 80px;
+}
+
+.calendar-day:hover {
+  background: #f8f9fa;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.calendar-day.selected {
+  background: #e3f2fd;
+  border: 2px solid #2196f3;
+}
+
+.calendar-day.today {
+  background: #fff3e0;
+  border-left: 4px solid #ff9800;
+}
+
+.calendar-day.today.selected {
+  background: #e8f5e8;
+  border: 2px solid #4caf50;
+}
+
+.calendar-day.other-month {
+  opacity: 0.4;
+  background: #fafafa;
+}
+
+.calendar-day.has-tasks {
+  border-left: 3px solid #2196f3;
+}
+
+/* Day Headers */
+.day-header {
+  padding: 0.5rem;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.day-header.week-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f8f9fa;
+  border-bottom: 2px solid #e0e0e0;
+  padding: 0.75rem;
+}
+
+.day-header.month-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 32px;
+}
+
+.day-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.day-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.day-date {
+  font-size: 0.8rem;
+  color: #666;
+  margin-top: 0.1rem;
+}
+
+.day-number {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.today-indicator {
+  font-size: 0.7rem;
+  color: #ff9800;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.task-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 0.7rem;
+}
+
+.total-tasks {
+  color: #2196f3;
+  font-weight: 600;
+}
+
+.overdue-count {
+  color: #f44336;
+  font-weight: 600;
+  margin-top: 0.1rem;
+}
+
+/* Week View - Task List */
+.week-day {
+  min-height: 200px;
+}
+
+.week-day .task-list {
+  flex: 1;
+  padding: 0.5rem;
+  overflow-y: auto;
+  max-height: 180px;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  margin-bottom: 0.3rem;
+  background: #f8f9fa;
+  border-radius: 4px;
+  border-left: 3px solid #ddd;
+  font-size: 0.8rem;
+  transition: all 0.2s ease;
+}
+
+.task-item:hover {
+  background: #e9ecef;
+  transform: translateX(2px);
+}
+
+.task-item.to-do {
+  border-left-color: #6c757d;
+}
+
+.task-item.in-progress {
+  border-left-color: #ffc107;
+  background: #fff8e1;
+}
+
+.task-item.completed {
+  border-left-color: #28a745;
+  background: #e8f5e8;
+  opacity: 0.8;
+}
+
+.task-time {
+  font-weight: 600;
+  color: #495057;
+  min-width: 60px;
+}
+
+.task-title {
+  flex: 1;
+  color: #333;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.task-item.more-tasks {
+  background: #e9ecef;
+  border-left-color: #6c757d;
+  font-style: italic;
+  color: #6c757d;
+  justify-content: center;
+}
+
+/* Month View - Task Indicators */
+.month-day {
+  min-height: 80px;
+  border-right: 1px solid #e0e0e0;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.month-day .task-indicators {
+  flex: 1;
+  padding: 0.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.task-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-bottom: 0.25rem;
+}
+
+.task-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ddd;
+  flex-shrink: 0;
+}
+
+.task-dot.to-do {
+  background: #6c757d;
+}
+
+.task-dot.in-progress {
+  background: #ffc107;
+}
+
+.task-dot.completed {
+  background: #28a745;
+}
+
+.task-dot.more {
+  width: auto;
+  height: auto;
+  border-radius: 8px;
+  background: #e9ecef;
+  color: #6c757d;
+  font-size: 0.6rem;
+  padding: 1px 4px;
+  font-weight: 600;
+}
+
+.task-count {
+  align-self: flex-end;
+  font-size: 0.7rem;
+  color: #666;
+  font-weight: 600;
+  background: #f8f9fa;
+  padding: 1px 4px;
+  border-radius: 8px;
+  min-width: 16px;
+  text-align: center;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .calendar-day {
+    min-height: 60px;
+  }
+  
+  .week-day {
+    min-height: 150px;
+  }
+  
+  .week-day .task-list {
+    max-height: 120px;
+  }
+  
+  .day-header.week-header {
+    padding: 0.5rem;
+  }
+  
+  .day-name {
+    font-size: 0.8rem;
+  }
+  
+  .day-date {
+    font-size: 0.7rem;
+  }
+  
+  .day-number {
+    font-size: 1rem;
+  }
+  
+  .task-item {
+    padding: 0.3rem 0.4rem;
+    font-size: 0.7rem;
+  }
+  
+  .task-time {
+    min-width: 50px;
+    font-size: 0.7rem;
+  }
+  
+  .month-day {
+    min-height: 60px;
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .calendar-day {
+    background: #1a1a1a;
+    color: #e0e0e0;
+  }
+  
+  .calendar-day:hover {
+    background: #2a2a2a;
+  }
+  
+  .calendar-day.selected {
+    background: #1a3a4a;
+    border-color: #64b5f6;
+  }
+  
+  .calendar-day.today {
+    background: #2a2a1a;
+    border-left-color: #ffb74d;
+  }
+  
+  .calendar-day.today.selected {
+    background: #1a2a1a;
+    border-color: #81c784;
+  }
+  
+  .calendar-day.other-month {
+    background: #0f0f0f;
+  }
+  
+  .calendar-day.has-tasks {
+    border-left-color: #64b5f6;
+  }
+  
+  .day-header.week-header {
+    background: #2a2a2a;
+    border-bottom-color: #404040;
+  }
+  
+  .day-header {
+    border-bottom-color: #404040;
+  }
+  
+  .day-name,
+  .day-number {
+    color: #e0e0e0;
+  }
+  
+  .day-date {
+    color: #b0b0b0;
+  }
+  
+  .today-indicator {
+    color: #ffb74d;
+  }
+  
+  .total-tasks {
+    color: #64b5f6;
+  }
+  
+  .overdue-count {
+    color: #ef5350;
+  }
+  
+  .task-item {
+    background: #2a2a2a;
+    color: #e0e0e0;
+  }
+  
+  .task-item:hover {
+    background: #333;
+  }
+  
+  .task-item.in-progress {
+    background: #2a2a1a;
+  }
+  
+  .task-item.completed {
+    background: #1a2a1a;
+  }
+  
+  .task-time {
+    color: #b0b0b0;
+  }
+  
+  .task-title {
+    color: #e0e0e0;
+  }
+  
+  .task-item.more-tasks {
+    background: #333;
+    color: #b0b0b0;
+  }
+  
+  .month-day {
+    border-right-color: #404040;
+    border-bottom-color: #404040;
+  }
+  
+  .task-count {
+    background: #2a2a2a;
+    color: #b0b0b0;
+  }
+  
+  .task-dot.more {
+    background: #333;
+    color: #b0b0b0;
+  }
+}

@@ -1,0 +1,11 @@
+Sprint 5: Calendar View (Week and Month)
+- Goal: Provide calendar for time-based tasks and day-based navigation.
+- Deliverables:
+  - Week and Month calendar views.
+  - Selecting a day filters Kanban to that day’s time-based tasks.
+  - Day-based infinite scroll in lists for time items.
+  - Optional: drag-to-reschedule with 30-minute snap (behind a feature flag).
+- Acceptance criteria:
+  - Calendar correctly displays tasks on their due dates.
+  - Day selection filters Kanban accurately.
+  - Infinite scroll works for long day lists without performance degradation.

@@ -1,0 +1,11 @@
+Sprint 3: Time-Based Tasks Core
+- Goal: Add due dates, color thresholds, and overdue handling.
+- Deliverables:
+  - Due date/time field for time-type tasks.
+  - Color logic: normal → orange at 30 minutes before due → red at 1 hour past due.
+  - Overdue handling: auto-bump to top within status; auto-set status to To Do if not Completed; Overdue badge.
+  - Scheduled status indicator available (as a label/derived).
+- Acceptance criteria:
+  - Simulated clock proves color changes and auto-bump occur at exact thresholds.
+  - Overdue tasks not completed move to To Do automatically and display badge.
+  - Unit tests cover thresholds in minutes/hours/days granularity.

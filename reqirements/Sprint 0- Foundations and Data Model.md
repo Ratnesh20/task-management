@@ -1,0 +1,12 @@
+Sprint 0: Foundations and Data Model
+- Goal: Establish the minimal domain model and persistence.
+- Deliverables:
+  - Data schemas: Project, Task, Subtask, History, Recurrence.
+  - Task fields: id, project_id, type (time|priority), title, description, tags[], priority (H/M/L), status, due_datetime (nullable), recurrence (nullable), archived (bool), deleted (bool), created_at, updated_at.
+  - Subtask fields: id, task_id, title, status, due_datetime (nullable).
+  - History entries: id, task_id, event_type, from, to, timestamp.
+  - JSON import/export scaffolding (no UI).
+- Acceptance criteria:
+  - CRUD operations for projects and tasks pass unit tests.
+  - JSON export/import round-trips core fields, recurrence, and subtasks.
+  - Times stored in ISO 8601; global timezone auto-detected.

@@ -1,0 +1,202 @@
+.subtask-list {
+  margin-top: 1rem;
+  border-top: 1px solid #e0e0e0;
+  padding-top: 1rem;
+}
+
+/* Subtask Header */
+.subtask-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.subtask-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.subtask-title h4 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.subtask-count {
+  font-size: 0.8rem;
+  color: #666;
+  background: #f0f0f0;
+  padding: 0.2rem 0.5rem;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+/* Progress Bar */
+.subtask-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  max-width: 200px;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 6px;
+  background: #e0e0e0;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4caf50, #66bb6a);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.progress-percentage {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #4caf50;
+  min-width: 35px;
+  text-align: right;
+}
+
+/* Add Subtask Button */
+.add-subtask-btn {
+  background: #2196f3;
+  color: white;
+  border: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.add-subtask-btn:hover {
+  background: #1976d2;
+  transform: translateY(-1px);
+}
+
+.add-subtask-btn:active {
+  transform: translateY(0);
+}
+
+/* Form Container */
+.subtask-form-container {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 6px;
+  border: 1px solid #e0e0e0;
+}
+
+/* Subtask Items */
+.subtask-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Empty State */
+.subtask-empty-state {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: #666;
+}
+
+.subtask-empty-state p {
+  margin: 0 0 1rem 0;
+  font-style: italic;
+}
+
+.add-first-subtask-btn {
+  background: #f0f0f0;
+  color: #333;
+  border: 2px dashed #ccc;
+  padding: 0.6rem 1.2rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+}
+
+.add-first-subtask-btn:hover {
+  background: #e0e0e0;
+  border-color: #2196f3;
+  color: #2196f3;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .subtask-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .subtask-title {
+    justify-content: space-between;
+  }
+  
+  .subtask-progress {
+    max-width: none;
+    order: 3;
+  }
+  
+  .add-subtask-btn {
+    align-self: flex-start;
+  }
+  
+  .subtask-form-container {
+    padding: 0.75rem;
+  }
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+  .subtask-list {
+    border-top-color: #404040;
+  }
+  
+  .subtask-title h4 {
+    color: #e0e0e0;
+  }
+  
+  .subtask-count {
+    background: #333;
+    color: #b0b0b0;
+  }
+  
+  .progress-bar {
+    background: #404040;
+  }
+  
+  .subtask-form-container {
+    background: #2a2a2a;
+    border-color: #404040;
+  }
+  
+  .subtask-empty-state {
+    color: #b0b0b0;
+  }
+  
+  .add-first-subtask-btn {
+    background: #333;
+    color: #e0e0e0;
+    border-color: #555;
+  }
+  
+  .add-first-subtask-btn:hover {
+    background: #404040;
+    border-color: #64b5f6;
+    color: #64b5f6;
+  }
+}
