@@ -1,0 +1,494 @@
+{
+  "projects": [
+    {
+      "id": "proj-1",
+      "title": "🚀 Product Launch Sprint",
+      "description": "Q4 product launch with time-sensitive deliverables",
+      "created_at": "2024-01-15T09:00:00Z",
+      "updated_at": "2024-01-15T09:00:00Z"
+    },
+    {
+      "id": "proj-2", 
+      "title": "📚 Learning & Development",
+      "description": "Personal skill development and training tasks",
+      "created_at": "2024-01-15T09:00:00Z",
+      "updated_at": "2024-01-15T09:00:00Z"
+    },
+    {
+      "id": "proj-3",
+      "title": "🏠 Home & Personal",
+      "description": "Personal tasks and household management",
+      "created_at": "2024-01-15T09:00:00Z",
+      "updated_at": "2024-01-15T09:00:00Z"
+    },
+    {
+      "id": "proj-4",
+      "title": "💼 Client Work - TechCorp",
+      "description": "Ongoing client project with multiple deliverables",
+      "created_at": "2024-01-15T09:00:00Z",
+      "updated_at": "2024-01-15T09:00:00Z"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task-1",
+      "project_id": "proj-1",
+      "type": "Time",
+      "title": "🎯 Final Product Demo Preparation",
+      "description": "Prepare slides, demo environment, and talking points for the executive product demo. This is a critical milestone for the Q4 launch.",
+      "tags": ["demo", "presentation", "executive", "critical"],
+      "priority": "High",
+      "status": "In Progress",
+      "due_datetime": "2024-01-20T14:00:00Z",
+      "archived": false,
+      "deleted": false,
+      "created_at": "2024-01-15T09:00:00Z",
+      "updated_at": "2024-01-18T15:30:00Z"
+    },
+    {
+      "id": "task-2",
+      "project_id": "proj-1",
+      "type": "Time",
+      "title": "⚠️ Critical Bug Fix - Payment Gateway",
+      "description": "URGENT: Payment processing is failing for 15% of transactions. Customer support is getting complaints. Need immediate fix.",
+      "tags": ["bug", "urgent", "payment", "customer-impact"],
+      "priority": "High",
+      "status": "To Do",
+      "due_datetime": "2024-01-19T10:00:00Z",
+      "archived": false,
+      "deleted": false,
+      "created_at": "2024-01-18T16:45:00Z",
+      "updated_at": "2024-01-18T16:45:00Z"
+    },
+    {
+      "id": "task-3",
+      "project_id": "proj-1",
+      "type": "Priority",
+      "title": "📊 Marketing Analytics Dashboard",
+      "description": "Build comprehensive analytics dashboard for marketing team to track campaign performance and user engagement metrics.",
+      "tags": ["analytics", "dashboard", "marketing", "metrics"],
+      "priority": "Medium",
+      "status": "To Do",
+      "archived": false,
+      "deleted": false,
+      "created_at": "2024-01-15T09:00:00Z",
+      "updated_at": "2024-01-15T09:00:00Z"
+    },
+    {
+      "id": "task-4",
+      "project_id": "proj-1",
+      "type": "Time",
+      "title": "📝 User Documentation Update",
+      "description": "Update user documentation to reflect new features and API changes. Include screenshots and step-by-step guides.",
+      "tags": ["documentation", "user-guide", "api", "screenshots"],
+      "priority": "Low",
+      "status": "To Do",
+      "due_datetime": "2024-01-25T17:00:00Z",
+      "archived": false,
+      "deleted": false,
+      "created_at": "2024-01-15T09:00:00Z",
+      "updated_at": "2024-01-15T09:00:00Z"
+    },
+    {
+      "id": "task-5",
+      "project_id": "proj-1",
+      "type": "Time",
+      "title": "✅ Security Audit Completion",
+      "description": "Completed comprehensive security audit of the application. All vulnerabilities have been addressed and documented.",
+      "tags": ["security", "audit", "compliance", "completed"],
+      "priority": "High",
+      "status": "Completed",
+      "due_datetime": "2024-01-17T12:00:00Z",
+      "archived": false,
+      "deleted": false,
+      "created_at": "2024-01-10T09:00:00Z",
+      "updated_at": "2024-01-17T11:30:00Z"
+    },
+    {
+      "id": "task-6",
+      "project_id": "proj-2",
+      "type": "Time",
+      "title": "🎓 Complete React Advanced Course",
+      "description": "Finish the advanced React course on Udemy. Currently at 75% completion. Focus on hooks, context, and performance optimization.",
+      "tags": ["learning", "react", "course", "hooks", "performance"],
+      "priority": "Medium",
+      "status": "In Progress",
+      "due_datetime": "2024-01-22T20:00:00Z",
+      "archived": false,
+      "deleted": false,
+      "created_at": "2024-01-05T09:00:00Z",
+      "updated_at": "2024-01-18T19:00:00Z"
+    },
+    {
+      "id": "task-7",
+      "project_id": "proj-2",
+      "type": "Priority",
+      "title": "📖 Read 'Clean Architecture' Book",
+      "description": "Read Robert Martin's Clean Architecture book to improve software design skills. Take notes and apply concepts to current projects.",
+      "tags": ["reading", "architecture", "clean-code", "learning"],
+      "priority": "Low",
+      "status": "To Do",
+      "archived": false,
+      "deleted": false,
+      "created_at": "2024-01-15T09:00:00Z",
+      "updated_at": "2024-01-15T09:00:00Z"
+    },
+    {
+      "id": "task-8",
+      "project_id": "proj-2",
+      "type": "Time",
+      "title": "🏆 AWS Certification Exam",
+      "description": "Take the AWS Solutions Architect certification exam. Have been studying for 3 months and feel ready to attempt.",
+      "tags": ["certification", "aws", "exam", "cloud", "career"],
+      "priority": "High",
+      "status": "To Do",
+      "due_datetime": "2024-01-21T09:00:00Z",
+      "archived": false,
+      "deleted": false,
+      "created_at": "2024-01-15T09:00:00Z",
+      "updated_at": "2024-01-15T09:00:00Z"
+    },
+    {
+      "id": "task-9",
+      "project_id": "proj-3",
+      "type": "Time",
+      "title": "🏥 Annual Health Checkup",
+      "description": "Schedule and complete annual health checkup including blood work, dental cleaning, and eye exam.",
+      "tags": ["health", "checkup", "medical", "annual"],
+      "priority": "Medium",
+      "status": "To Do",
+      "due_datetime": "2024-01-30T15:00:00Z",
+      "archived": false,
+      "deleted": false,
+      "created_at": "2024-01-15T09:00:00Z",
+      "updated_at": "2024-01-15T09:00:00Z"
+    },
+    {
+      "id": "task-10",
+      "project_id": "proj-3",
+      "type": "Priority",
+      "title": "🧹 Deep Clean Home Office",
+      "description": "Organize desk, clean equipment, sort through papers, and create a more productive workspace environment.",
+      "tags": ["cleaning", "organization", "office", "productivity"],
+      "priority": "Low",
+      "status": "To Do",
+      "archived": false,
+      "deleted": false,
+      "created_at": "2024-01-15T09:00:00Z",
+      "updated_at": "2024-01-15T09:00:00Z"
+    },
+    {
+      "id": "task-11",
+      "project_id": "proj-3",
+      "type": "Time",
+      "title": "💰 File Tax Returns",
+      "description": "Gather all tax documents and file 2023 tax returns. Have most documents ready, just need to organize and submit.",
+      "tags": ["taxes", "filing", "documents", "deadline"],
+      "priority": "High",
+      "status": "In Progress",
+      "due_datetime": "2024-04-15T23:59:00Z",
+      "archived": false,
+      "deleted": false,
+      "created_at": "2024-01-15T09:00:00Z",
+      "updated_at": "2024-01-18T14:00:00Z"
+    },
+    {
+      "id": "task-12",
+      "project_id": "proj-4",
+      "type": "Time",
+      "title": "🔄 Database Migration Script",
+      "description": "Create and test database migration script for TechCorp's legacy system upgrade. Must ensure zero downtime.",
+      "tags": ["database", "migration", "legacy", "zero-downtime"],
+      "priority": "High",
+      "status": "In Progress",
+      "due_datetime": "2024-01-19T16:00:00Z",
+      "archived": false,
+      "deleted": false,
+      "created_at": "2024-01-12T09:00:00Z",
+      "updated_at": "2024-01-18T10:30:00Z"
+    },
+    {
+      "id": "task-13",
+      "project_id": "proj-4",
+      "type": "Time",
+      "title": "📞 Client Status Meeting",
+      "description": "Weekly status meeting with TechCorp stakeholders to review progress, discuss blockers, and plan next steps.",
+      "tags": ["meeting", "client", "status", "weekly"],
+      "priority": "Medium",
+      "status": "To Do",
+      "due_datetime": "2024-01-19T11:00:00Z",
+      "archived": false,
+      "deleted": false,
+      "created_at": "2024-01-15T09:00:00Z",
+      "updated_at": "2024-01-15T09:00:00Z"
+    },
+    {
+      "id": "task-14",
+      "project_id": "proj-4",
+      "type": "Priority",
+      "title": "🧪 Unit Test Coverage Improvement",
+      "description": "Increase unit test coverage from 65% to 85% for the TechCorp codebase. Focus on critical business logic.",
+      "tags": ["testing", "coverage", "unit-tests", "quality"],
+      "priority": "Medium",
+      "status": "To Do",
+      "archived": false,
+      "deleted": false,
+      "created_at": "2024-01-15T09:00:00Z",
+      "updated_at": "2024-01-15T09:00:00Z"
+    },
+    {
+      "id": "task-15",
+      "project_id": "proj-1",
+      "type": "Time",
+      "title": "🚨 OVERDUE: Performance Optimization",
+      "description": "Optimize application performance for the product launch. This was supposed to be completed yesterday but got delayed due to other priorities.",
+      "tags": ["performance", "optimization", "overdue", "launch"],
+      "priority": "High",
+      "status": "To Do",
+      "due_datetime": "2024-01-18T17:00:00Z",
+      "archived": false,
+      "deleted": false,
+      "created_at": "2024-01-10T09:00:00Z",
+      "updated_at": "2024-01-18T18:00:00Z"
+    },
+    {
+      "id": "task-16",
+      "project_id": "proj-2",
+      "type": "Time",
+      "title": "🎯 Practice Coding Interview Questions",
+      "description": "Daily practice session for coding interview questions. Focus on algorithms, data structures, and system design.",
+      "tags": ["interview", "coding", "practice", "algorithms"],
+      "priority": "Medium",
+      "status": "To Do",
+      "due_datetime": "2024-01-19T19:00:00Z",
+      "archived": false,
+      "deleted": false,
+      "created_at": "2024-01-15T09:00:00Z",
+      "updated_at": "2024-01-15T09:00:00Z"
+    },
+    {
+      "id": "task-17",
+      "project_id": "proj-3",
+      "type": "Time",
+      "title": "🛒 Weekly Grocery Shopping",
+      "description": "Buy groceries for the week. Need to stock up on healthy options and meal prep ingredients.",
+      "tags": ["groceries", "shopping", "weekly", "meal-prep"],
+      "priority": "Low",
+      "status": "To Do",
+      "due_datetime": "2024-01-20T18:00:00Z",
+      "archived": false,
+      "deleted": false,
+      "created_at": "2024-01-15T09:00:00Z",
+      "updated_at": "2024-01-15T09:00:00Z"
+    },
+    {
+      "id": "task-18",
+      "project_id": "proj-4",
+      "type": "Time",
+      "title": "📋 Project Retrospective",
+      "description": "Conduct project retrospective with the team to identify what went well, what could be improved, and action items.",
+      "tags": ["retrospective", "team", "improvement", "agile"],
+      "priority": "Medium",
+      "status": "Completed",
+      "due_datetime": "2024-01-17T15:00:00Z",
+      "archived": false,
+      "deleted": false,
+      "created_at": "2024-01-15T09:00:00Z",
+      "updated_at": "2024-01-17T15:30:00Z"
+    }
+  ],
+  "subtasks": [
+    {
+      "id": "subtask-1",
+      "task_id": "task-1",
+      "title": "Create presentation slides",
+      "status": "Completed",
+      "due_datetime": "2024-01-19T12:00:00Z"
+    },
+    {
+      "id": "subtask-2", 
+      "task_id": "task-1",
+      "title": "Set up demo environment",
+      "status": "In Progress",
+      "due_datetime": "2024-01-19T16:00:00Z"
+    },
+    {
+      "id": "subtask-3",
+      "task_id": "task-1", 
+      "title": "Prepare talking points and Q&A",
+      "status": "To Do",
+      "due_datetime": "2024-01-20T10:00:00Z"
+    },
+    {
+      "id": "subtask-4",
+      "task_id": "task-2",
+      "title": "Identify root cause of payment failures",
+      "status": "To Do",
+      "due_datetime": null
+    },
+    {
+      "id": "subtask-5",
+      "task_id": "task-2",
+      "title": "Implement fix and test",
+      "status": "To Do", 
+      "due_datetime": null
+    },
+    {
+      "id": "subtask-6",
+      "task_id": "task-2",
+      "title": "Deploy to production",
+      "status": "To Do",
+      "due_datetime": null
+    },
+    {
+      "id": "subtask-7",
+      "task_id": "task-6",
+      "title": "Complete hooks section",
+      "status": "Completed",
+      "due_datetime": null
+    },
+    {
+      "id": "subtask-8",
+      "task_id": "task-6",
+      "title": "Study context API patterns",
+      "status": "In Progress",
+      "due_datetime": null
+    },
+    {
+      "id": "subtask-9",
+      "task_id": "task-6",
+      "title": "Performance optimization module",
+      "status": "To Do",
+      "due_datetime": "2024-01-21T18:00:00Z"
+    },
+    {
+      "id": "subtask-10",
+      "task_id": "task-11",
+      "title": "Gather W-2 forms",
+      "status": "Completed",
+      "due_datetime": null
+    },
+    {
+      "id": "subtask-11",
+      "task_id": "task-11",
+      "title": "Collect 1099 forms",
+      "status": "Completed",
+      "due_datetime": null
+    },
+    {
+      "id": "subtask-12",
+      "task_id": "task-11",
+      "title": "Organize deduction receipts",
+      "status": "In Progress",
+      "due_datetime": null
+    },
+    {
+      "id": "subtask-13",
+      "task_id": "task-11",
+      "title": "File federal return",
+      "status": "To Do",
+      "due_datetime": "2024-04-10T23:59:00Z"
+    },
+    {
+      "id": "subtask-14",
+      "task_id": "task-11",
+      "title": "File state return",
+      "status": "To Do",
+      "due_datetime": "2024-04-15T23:59:00Z"
+    },
+    {
+      "id": "subtask-15",
+      "task_id": "task-12",
+      "title": "Backup current database",
+      "status": "Completed",
+      "due_datetime": null
+    },
+    {
+      "id": "subtask-16",
+      "task_id": "task-12",
+      "title": "Write migration scripts",
+      "status": "In Progress",
+      "due_datetime": null
+    },
+    {
+      "id": "subtask-17",
+      "task_id": "task-12",
+      "title": "Test migration on staging",
+      "status": "To Do",
+      "due_datetime": "2024-01-19T14:00:00Z"
+    },
+    {
+      "id": "subtask-18",
+      "task_id": "task-12",
+      "title": "Schedule production deployment",
+      "status": "To Do",
+      "due_datetime": "2024-01-19T15:00:00Z"
+    }
+  ],
+  "history": [
+    {
+      "id": "hist-1",
+      "task_id": "task-1",
+      "event_type": "status_change",
+      "from": "To Do",
+      "to": "In Progress",
+      "timestamp": "2024-01-18T15:30:00Z"
+    },
+    {
+      "id": "hist-2",
+      "task_id": "task-5",
+      "event_type": "status_change", 
+      "from": "In Progress",
+      "to": "Completed",
+      "timestamp": "2024-01-17T11:30:00Z"
+    },
+    {
+      "id": "hist-3",
+      "task_id": "task-11",
+      "event_type": "status_change",
+      "from": "To Do", 
+      "to": "In Progress",
+      "timestamp": "2024-01-18T14:00:00Z"
+    },
+    {
+      "id": "hist-4",
+      "task_id": "task-12",
+      "event_type": "status_change",
+      "from": "To Do",
+      "to": "In Progress", 
+      "timestamp": "2024-01-18T10:30:00Z"
+    },
+    {
+      "id": "hist-5",
+      "task_id": "task-18",
+      "event_type": "status_change",
+      "from": "In Progress",
+      "to": "Completed",
+      "timestamp": "2024-01-17T15:30:00Z"
+    },
+    {
+      "id": "hist-6",
+      "task_id": "task-2",
+      "event_type": "created",
+      "from": null,
+      "to": "To Do",
+      "timestamp": "2024-01-18T16:45:00Z"
+    },
+    {
+      "id": "hist-7",
+      "task_id": "task-15",
+      "event_type": "priority_change",
+      "from": "Medium",
+      "to": "High",
+      "timestamp": "2024-01-18T18:00:00Z"
+    }
+  ],
+  "metadata": {
+    "export_version": "1.0",
+    "export_timestamp": "2024-01-19T08:00:00Z",
+    "total_projects": 4,
+    "total_tasks": 18,
+    "total_subtasks": 18,
+    "total_history_entries": 7
+  }
+}

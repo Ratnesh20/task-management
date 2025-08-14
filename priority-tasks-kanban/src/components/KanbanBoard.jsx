@@ -11,6 +11,7 @@ import TaskDetail from './TaskDetail.jsx'
 import CreateTaskModal from './CreateTaskModal.jsx'
 import CreateProjectModal from './CreateProjectModal.jsx'
 import FilterPanel from './FilterPanel.jsx'
+import Settings from './Settings.jsx'
 import './KanbanBoard.css'
 
 export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
@@ -21,6 +22,7 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
   const [selectedTask, setSelectedTask] = useState(null)
   const [showCreateTask, setShowCreateTask] = useState(false)
   const [showCreateProject, setShowCreateProject] = useState(false)
+  const [showSettings, setShowSettings] = useState(false)
   const [selectedProjectId, setSelectedProjectId] = useState(null)
   const [filters, setFilters] = useState(createDefaultFilters())
   const [showFilters, setShowFilters] = useState(false)
@@ -372,6 +374,15 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
           </div>
           
           <button 
+            className="toolbar-btn"
+            onClick={() => setShowSettings(true)}
+            title="Settings"
+          >
+            <span className="btn-icon">⚙️</span>
+            <span className="btn-text">Settings</span>
+          </button>
+          
+          <button 
             className="toolbar-btn primary"
             onClick={() => setShowCreateProject(true)}
             title="Create new project"
@@ -468,6 +479,19 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
           }}
           currentTime={currentTime}
         />
+      )}
+
+      {showSettings && (
+        <div className="modal-overlay" onClick={() => setShowSettings(false)}>
+          <div className="modal-content settings-modal-content" onClick={(e) => e.stopPropagation()}>
+            <Settings 
+              onClose={() => setShowSettings(false)}
+              onDataChanged={() => {
+                loadData()
+              }}
+            />
+          </div>
+        </div>
       )}
     </div>
   )
