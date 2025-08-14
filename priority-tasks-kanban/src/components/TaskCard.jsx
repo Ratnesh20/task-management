@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { TaskType } from '../models/types.js'
@@ -52,6 +52,54 @@ export default function TaskCard({
 
   const subtaskProgress = getSubtaskProgress()
 
+  const [mouseDownTime, setMouseDownTime] = useState(null)
+  const [mouseDownPosition, setMouseDownPosition] = useState(null)
+
+  // Handle mouse down to track timing and position
+  const handleMouseDown = (e) => {
+    setMouseDownTime(Date.now())
+    setMouseDownPosition({ x: e.clientX, y: e.clientY })
+  }
+
+  // Handle task click (for editing)
+  const handleTaskClick = (e) => {
+    // Don't trigger if clicking on interactive elements
+    if (e.target.closest('button, a, input, select, textarea')) return
+    
+    // Don't trigger if clicking on drag handle
+    if (e.target.closest('.drag-handle')) return
+    
+    // Check if this was a quick click (not a drag)
+    const clickTime = Date.now()
+    const timeDiff = mouseDownTime ? clickTime - mouseDownTime : 0
+    
+    // Check if mouse moved significantly (indicates drag)
+    let mouseMoved = false
+    if (mouseDownPosition) {
+      const moveDistance = Math.sqrt(
+        Math.pow(e.clientX - mouseDownPosition.x, 2) + 
+        Math.pow(e.clientY - mouseDownPosition.y, 2)
+      )
+      mouseMoved = moveDistance > 5 // 5px threshold
+    }
+    
+    // Only trigger click if it was quick and mouse didn't move much
+    if (timeDiff < 200 && !mouseMoved && onClick) {
+      e.preventDefault()
+      e.stopPropagation()
+      onClick(task)
+    }
+  }
+
+  // Handle task double-click (alternative way to edit)
+  const handleTaskDoubleClick = (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    if (onClick) {
+      onClick(task)
+    }
+  }
+
   return (
     <div
       ref={setNodeRef}
@@ -59,6 +107,10 @@ export default function TaskCard({
       {...attributes}
       {...listeners}
       className={`task-card ${colorState} ${task.type} ${isDragging ? 'dragging' : ''} ${statusIndicator ? statusIndicator : ''} ${isCurrentTask ? 'current-task' : ''}`}
+      onMouseDown={handleMouseDown}
+      onClick={handleTaskClick}
+      onDoubleClick={handleTaskDoubleClick}
+      title="Quick click to edit • Hold and drag to move"
     >
       <div className="task-header">
         <h4 className="task-title">{task.title}</h4>
@@ -74,6 +126,8 @@ export default function TaskCard({
           {isOverdue && (
             <span className="overdue-badge">Overdue</span>
           )}
+          {/* Add a subtle edit indicator */}
+          <span className="edit-indicator" title="Click to edit task">✏️</span>
           {isApproaching && !isOverdue && (
             <span className="approaching-badge">Due Soon</span>
           )}

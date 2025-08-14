@@ -4,18 +4,27 @@
   border-radius: 6px;
   padding: 0.75rem;
   margin-bottom: 0.5rem;
-  cursor: grab;
+  cursor: pointer;
   transition: all 0.2s;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  position: relative;
 }
 
 .task-card:hover {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   transform: translateY(-1px);
+  border-color: #2196f3;
 }
 
 .task-card:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* When dragging, show grab cursor */
+.task-card.dragging {
   cursor: grabbing;
+  opacity: 0.8;
 }
 
 .task-card.dragging {
@@ -403,4 +412,69 @@
     background: #555;
     color: #fff;
   }
+}
+/* Edit Indicator */
+.edit-indicator {
+  opacity: 0;
+  font-size: 0.7rem;
+  transition: opacity 0.2s ease;
+  margin-left: 0.25rem;
+}
+
+.task-card:hover .edit-indicator {
+  opacity: 0.6;
+}
+
+.task-card:hover .edit-indicator:hover {
+  opacity: 1;
+}
+/* Context Menu */
+.task-context-menu {
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  padding: 4px 0;
+  min-width: 120px;
+  z-index: 10000;
+}
+
+.context-menu-item {
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background-color 0.2s ease;
+}
+
+.context-menu-item:hover {
+  background-color: #f5f5f5;
+}
+
+.context-menu-item:active {
+  background-color: #e9ecef;
+}
+/* Interaction Hint */
+.task-card::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  background: rgba(33, 150, 243, 0.3);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.task-card:hover::before {
+  opacity: 1;
+}
+
+/* Enhanced hover state */
+.task-card:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transform: translateY(-1px);
+  border-color: #2196f3;
+  background: rgba(33, 150, 243, 0.01);
 }

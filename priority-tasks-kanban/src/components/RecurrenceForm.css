@@ -1,0 +1,377 @@
+/* Recurrence Form Styles */
+.recurrence-form {
+  background: white;
+  border-radius: 8px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  max-width: 500px;
+  width: 100%;
+}
+
+.form-header {
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.form-header h3 {
+  margin: 0 0 0.5rem 0;
+  color: #333;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.form-header p {
+  margin: 0;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+/* Form Sections */
+.form-section {
+  margin-bottom: 1.5rem;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: #333;
+  font-size: 0.9rem;
+}
+
+.form-select,
+.form-input {
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  transition: border-color 0.2s ease;
+}
+
+.form-select:focus,
+.form-input:focus {
+  outline: none;
+  border-color: #2196f3;
+  box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.1);
+}
+
+.form-help {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: #666;
+  font-style: italic;
+}
+
+/* Interval Input */
+.interval-input {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.interval-number {
+  width: 80px;
+  flex-shrink: 0;
+}
+
+.interval-label {
+  color: #666;
+  font-size: 0.9rem;
+}
+
+/* End Options */
+.end-options {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.radio-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.radio-option input[type="radio"] {
+  margin: 0;
+  cursor: pointer;
+}
+
+/* Preview Section */
+.preview-header {
+  margin-bottom: 1rem;
+}
+
+.preview-toggle {
+  background: none;
+  border: none;
+  color: #2196f3;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.5rem;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+}
+
+.preview-toggle:hover {
+  background: rgba(33, 150, 243, 0.1);
+}
+
+.preview-list {
+  background: #f8f9fa;
+  border-radius: 6px;
+  padding: 1rem;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.preview-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.preview-item:last-child {
+  border-bottom: none;
+}
+
+.preview-date {
+  font-weight: 500;
+  color: #333;
+  font-size: 0.9rem;
+}
+
+.preview-time {
+  color: #666;
+  font-size: 0.8rem;
+}
+
+.preview-more {
+  text-align: center;
+  color: #666;
+  font-style: italic;
+  font-size: 0.8rem;
+  margin-top: 0.5rem;
+}
+
+.preview-empty {
+  text-align: center;
+  color: #999;
+  font-style: italic;
+  font-size: 0.9rem;
+}
+
+/* Form Actions */
+.form-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e9ecef;
+}
+
+.btn {
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-primary {
+  background: #2196f3;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #1976d2;
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: #6c757d;
+  color: white;
+}
+
+.btn-secondary:hover {
+  background: #5a6268;
+  transform: translateY(-1px);
+}
+
+.btn-danger {
+  background: #dc3545;
+  color: white;
+}
+
+.btn-danger:hover {
+  background: #c82333;
+  transform: translateY(-1px);
+}
+
+/* Custom Scrollbar for Preview */
+.preview-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.preview-list::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.preview-list::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.preview-list::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .recurrence-form {
+    padding: 1rem;
+    margin: 1rem;
+  }
+  
+  .form-actions {
+    flex-direction: column;
+  }
+  
+  .btn {
+    width: 100%;
+  }
+  
+  .end-options {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .interval-input {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .interval-number {
+    width: 100%;
+  }
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+  .recurrence-form {
+    background: #2d2d2d;
+    color: #e0e0e0;
+  }
+  
+  .form-header h3 {
+    color: #e0e0e0;
+  }
+  
+  .form-header p {
+    color: #b0b0b0;
+  }
+  
+  .form-label {
+    color: #e0e0e0;
+  }
+  
+  .form-select,
+  .form-input {
+    background: #3d3d3d;
+    border-color: #555;
+    color: #e0e0e0;
+  }
+  
+  .form-select:focus,
+  .form-input:focus {
+    border-color: #64b5f6;
+    box-shadow: 0 0 0 2px rgba(100, 181, 246, 0.1);
+  }
+  
+  .form-help {
+    color: #b0b0b0;
+  }
+  
+  .interval-label {
+    color: #b0b0b0;
+  }
+  
+  .preview-toggle {
+    color: #64b5f6;
+  }
+  
+  .preview-toggle:hover {
+    background: rgba(100, 181, 246, 0.1);
+  }
+  
+  .preview-list {
+    background: #3d3d3d;
+  }
+  
+  .preview-item {
+    border-bottom-color: #555;
+  }
+  
+  .preview-date {
+    color: #e0e0e0;
+  }
+  
+  .preview-time {
+    color: #b0b0b0;
+  }
+  
+  .preview-more,
+  .preview-empty {
+    color: #888;
+  }
+  
+  .form-actions {
+    border-top-color: #555;
+  }
+  
+  .btn-primary {
+    background: #64b5f6;
+  }
+  
+  .btn-primary:hover {
+    background: #42a5f5;
+  }
+  
+  .btn-secondary {
+    background: #757575;
+  }
+  
+  .btn-secondary:hover {
+    background: #616161;
+  }
+  
+  .btn-danger {
+    background: #ef5350;
+  }
+  
+  .btn-danger:hover {
+    background: #e53935;
+  }
+  
+  .preview-list::-webkit-scrollbar-track {
+    background: #555;
+  }
+  
+  .preview-list::-webkit-scrollbar-thumb {
+    background: #777;
+  }
+  
+  .preview-list::-webkit-scrollbar-thumb:hover {
+    background: #888;
+  }
+}

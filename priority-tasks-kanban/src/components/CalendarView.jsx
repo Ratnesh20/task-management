@@ -3,6 +3,7 @@ import { dataService } from '../services/DataService.js'
 import { CalendarViewType, filterTasksBySelectedDate, createDateFilter } from '../utils/calendarLogic.js'
 import Calendar from './Calendar.jsx'
 import KanbanBoard from './KanbanBoard.jsx'
+import DayTaskList from './DayTaskList.jsx'
 import './CalendarView.css'
 
 export default function CalendarView({ currentTime = new Date(), currentView, onViewChange, ViewType }) {
@@ -11,7 +12,9 @@ export default function CalendarView({ currentTime = new Date(), currentView, on
   const [selectedDate, setSelectedDate] = useState(null)
   const [calendarViewType, setCalendarViewType] = useState(CalendarViewType.MONTH)
   const [showKanban, setShowKanban] = useState(false)
+  const [showDayList, setShowDayList] = useState(false)
   const [dateFilter, setDateFilter] = useState(null)
+  const [selectedTask, setSelectedTask] = useState(null)
 
   // Load data
   const loadData = () => {
@@ -35,6 +38,14 @@ export default function CalendarView({ currentTime = new Date(), currentView, on
     setSelectedDate(date)
     setDateFilter(createDateFilter(date))
     setShowKanban(true)
+    setShowDayList(false)
+  }
+
+  // Handle showing day list view
+  const handleShowDayList = (date) => {
+    setSelectedDate(date)
+    setShowDayList(true)
+    setShowKanban(false)
   }
 
   // Handle clearing date selection
@@ -42,11 +53,23 @@ export default function CalendarView({ currentTime = new Date(), currentView, on
     setSelectedDate(null)
     setDateFilter(null)
     setShowKanban(false)
+    setShowDayList(false)
   }
 
   // Handle calendar view type change
   const handleCalendarViewTypeChange = (viewType) => {
     setCalendarViewType(viewType)
+  }
+
+  // Handle task click
+  const handleTaskClick = (task) => {
+    setSelectedTask(task)
+  }
+
+  // Handle date change from day list
+  const handleDayListDateChange = (date) => {
+    setSelectedDate(date)
+    setDateFilter(createDateFilter(date))
   }
 
   // Filter tasks based on selected date
@@ -100,29 +123,65 @@ export default function CalendarView({ currentTime = new Date(), currentView, on
         </div>
         
         <div className="header-right">
-          <button
-            className={`toolbar-btn ${showKanban ? 'active' : ''}`}
-            onClick={() => setShowKanban(!showKanban)}
-            title={showKanban ? 'Hide Kanban' : 'Show Kanban'}
-          >
-            <span className="btn-icon">📋</span>
-            <span className="btn-text">{showKanban ? 'Hide Kanban' : 'Show Kanban'}</span>
-          </button>
+          <div className="calendar-view-controls">
+            <button
+              className={`toolbar-btn ${showDayList ? 'active' : ''}`}
+              onClick={() => {
+                if (selectedDate) {
+                  handleShowDayList(selectedDate)
+                } else {
+                  handleShowDayList(new Date())
+                }
+              }}
+              title="Day List View"
+            >
+              <span className="btn-icon">📋</span>
+              <span className="btn-text">Day List</span>
+            </button>
+            
+            <button
+              className={`toolbar-btn ${showKanban ? 'active' : ''}`}
+              onClick={() => {
+                if (selectedDate) {
+                  handleDateSelect(selectedDate)
+                } else {
+                  setShowKanban(!showKanban)
+                }
+              }}
+              title={showKanban ? 'Hide Kanban' : 'Show Kanban'}
+            >
+              <span className="btn-icon">📊</span>
+              <span className="btn-text">{showKanban ? 'Hide Kanban' : 'Show Kanban'}</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      <div className={`calendar-view-content ${showKanban ? 'split-view' : 'calendar-only'}`}>
+      <div className={`calendar-view-content ${showKanban ? 'split-view' : showDayList ? 'day-list-view' : 'calendar-only'}`}>
         <div className="calendar-section">
           <Calendar
             tasks={timeBasedTasks}
             onDateSelect={handleDateSelect}
+            onDateDoubleClick={handleShowDayList}
             selectedDate={selectedDate}
             initialViewType={calendarViewType}
             currentTime={currentTime}
           />
         </div>
 
-        {showKanban && (
+        {showDayList && (
+          <div className="day-list-section">
+            <DayTaskList
+              selectedDate={selectedDate}
+              allTasks={allTasks}
+              onTaskClick={handleTaskClick}
+              onDateChange={handleDayListDateChange}
+              currentTime={currentTime}
+            />
+          </div>
+        )}
+
+        {showKanban && !showDayList && (
           <div className="kanban-section">
             <div className="kanban-header">
               <h3>

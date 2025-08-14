@@ -1,12 +1,14 @@
 import { Project } from '../models/Project.js'
 import { Task } from '../models/Task.js'
 import { History } from '../models/History.js'
+import { recurrenceManager } from './RecurrenceManager.js'
 
 // Local storage keys
 const STORAGE_KEYS = {
   PROJECTS: 'priority_tasks_projects',
   TASKS: 'priority_tasks_tasks',
-  SETTINGS: 'priority_tasks_settings'
+  SETTINGS: 'priority_tasks_settings',
+  RECURRENCE_DATA: 'priority_tasks_recurrence_data'
 }
 
 export class DataService {
@@ -48,6 +50,12 @@ export class DataService {
       if (settingsData) {
         this.settings = { ...this.settings, ...JSON.parse(settingsData) }
       }
+
+      // Load recurrence data
+      const recurrenceData = localStorage.getItem(STORAGE_KEYS.RECURRENCE_DATA)
+      if (recurrenceData) {
+        recurrenceManager.importData(JSON.parse(recurrenceData))
+      }
     } catch (error) {
       console.error('Error loading data from storage:', error)
     }
@@ -66,6 +74,10 @@ export class DataService {
 
       // Save settings
       localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(this.settings))
+
+      // Save recurrence data
+      const recurrenceData = recurrenceManager.exportData()
+      localStorage.setItem(STORAGE_KEYS.RECURRENCE_DATA, JSON.stringify(recurrenceData))
     } catch (error) {
       console.error('Error saving data to storage:', error)
       throw error
@@ -154,6 +166,24 @@ export class DataService {
 
   getAllTasks() {
     return Array.from(this.tasks.values()).filter(task => !task.deleted)
+  }
+
+  // Get all tasks including recurring instances
+  getAllTasksWithRecurring(currentDate = new Date()) {
+    const baseTasks = this.getAllTasks()
+    const recurringInstances = recurrenceManager.processRecurringTasks(currentDate)
+    
+    // Combine base tasks with recurring instances, avoiding duplicates
+    const allTasks = [...baseTasks]
+    
+    for (const instance of recurringInstances) {
+      // Only add if we don't already have this instance
+      if (!allTasks.find(task => task.id === instance.id)) {
+        allTasks.push(instance)
+      }
+    }
+    
+    return allTasks
   }
 
   getTasksByProject(projectId) {

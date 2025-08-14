@@ -2,7 +2,10 @@ import React, { useState, useEffect } from 'react'
 import { format } from 'date-fns'
 import { TaskType, TaskStatus, Priority } from '../models/types.js'
 import { dataService } from '../services/DataService.js'
+import { recurrenceManager } from '../services/RecurrenceManager.js'
 import SubtaskList from './SubtaskList.jsx'
+import RecurrenceForm from './RecurrenceForm.jsx'
+import SeriesVisualization from './SeriesVisualization.jsx'
 import './TaskDetail.css'
 
 export default function TaskDetail({ 
@@ -18,6 +21,8 @@ export default function TaskDetail({
   const [editData, setEditData] = useState({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [showRecurrenceForm, setShowRecurrenceForm] = useState(false)
+  const [showSeriesVisualization, setShowSeriesVisualization] = useState(false)
 
   // Load subtasks
   useEffect(() => {
@@ -96,6 +101,52 @@ export default function TaskDetail({
       console.error('Error deleting subtask:', err)
       setError('Failed to delete subtask')
     }
+  }
+
+  // Handle recurrence operations
+  const handleRecurrenceSave = (recurrence) => {
+    try {
+      const updatedTask = dataService.updateTask(task.id, { recurrence })
+      
+      if (onTaskUpdate) {
+        onTaskUpdate(updatedTask)
+      }
+      
+      setShowRecurrenceForm(false)
+    } catch (err) {
+      console.error('Error saving recurrence:', err)
+      setError('Failed to save recurrence')
+    }
+  }
+
+  const handleRecurrenceRemove = () => {
+    try {
+      const updatedTask = dataService.updateTask(task.id, { recurrence: null })
+      
+      if (onTaskUpdate) {
+        onTaskUpdate(updatedTask)
+      }
+      
+      setShowRecurrenceForm(false)
+    } catch (err) {
+      console.error('Error removing recurrence:', err)
+      setError('Failed to remove recurrence')
+    }
+  }
+
+  const handleSkipOccurrence = (seriesId, occurrenceDate) => {
+    // This will be handled by the RecurrenceManager
+    console.log('Skipping occurrence:', seriesId, occurrenceDate)
+  }
+
+  const handleUnskipOccurrence = (seriesId, occurrenceDate) => {
+    // This will be handled by the RecurrenceManager
+    console.log('Unskipping occurrence:', seriesId, occurrenceDate)
+  }
+
+  const handleCustomizeOccurrence = (seriesId, occurrenceDate, customizations) => {
+    // This will be handled by the RecurrenceManager
+    console.log('Customizing occurrence:', seriesId, occurrenceDate, customizations)
   }
 
   // Handle task editing
@@ -347,6 +398,51 @@ export default function TaskDetail({
                 </div>
               )}
 
+              {/* Recurrence (for time tasks) */}
+              {isTimeBasedTask && !readOnly && (
+                <div className="detail-item full-width">
+                  <label>Recurrence</label>
+                  <div className="recurrence-section">
+                    {task.recurrence ? (
+                      <div className="recurrence-display">
+                        <div className="recurrence-info">
+                          <span className="recurrence-description">
+                            🔄 {task.recurrence.getDetailedDescription()}
+                          </span>
+                          <div className="recurrence-actions">
+                            <button
+                              type="button"
+                              className="btn-link"
+                              onClick={() => setShowSeriesVisualization(true)}
+                            >
+                              📅 View Series
+                            </button>
+                            <button
+                              type="button"
+                              className="btn-link"
+                              onClick={() => setShowRecurrenceForm(true)}
+                            >
+                              ✏️ Edit
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="no-recurrence">
+                        <span className="no-recurrence-text">No recurrence set</span>
+                        <button
+                          type="button"
+                          className="btn-link"
+                          onClick={() => setShowRecurrenceForm(true)}
+                        >
+                          🔄 Add Recurrence
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* Created Date */}
               <div className="detail-item">
                 <label>Created</label>
@@ -410,6 +506,36 @@ export default function TaskDetail({
           )}
         </div>
       </div>
+
+      {/* Recurrence Form Modal */}
+      {showRecurrenceForm && (
+        <div className="modal-overlay" onClick={() => setShowRecurrenceForm(false)}>
+          <div className="modal-content recurrence-modal" onClick={(e) => e.stopPropagation()}>
+            <RecurrenceForm
+              recurrence={task.recurrence}
+              taskDueDate={task.due_datetime}
+              onSave={handleRecurrenceSave}
+              onCancel={() => setShowRecurrenceForm(false)}
+              onRemove={handleRecurrenceRemove}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Series Visualization Modal */}
+      {showSeriesVisualization && task.recurrence && (
+        <div className="modal-overlay" onClick={() => setShowSeriesVisualization(false)}>
+          <div className="modal-content series-modal" onClick={(e) => e.stopPropagation()}>
+            <SeriesVisualization
+              task={task}
+              onSkipOccurrence={handleSkipOccurrence}
+              onUnskipOccurrence={handleUnskipOccurrence}
+              onCustomizeOccurrence={handleCustomizeOccurrence}
+              onClose={() => setShowSeriesVisualization(false)}
+            />
+          </div>
+        </div>
+      )}
     </div>
   )
 }
