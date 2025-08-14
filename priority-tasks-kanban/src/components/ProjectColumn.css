@@ -1,22 +1,99 @@
+/* Project Column - Fully Responsive */
 .project-column {
   background: white;
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  min-width: 320px;
-  max-width: 400px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 120px); /* Fixed height based on viewport minus header */
+  height: calc(100vh - 140px); /* Responsive height */
+  transition: all 0.3s ease;
 }
 
+/* Responsive column widths */
+@media (min-width: 1400px) {
+  /* Large Desktop: 4+ columns comfortably */
+  .project-column {
+    min-width: 350px;
+    max-width: 400px;
+    flex: 1;
+  }
+}
+
+@media (min-width: 1200px) and (max-width: 1399px) {
+  /* Desktop: 3-4 columns */
+  .project-column {
+    min-width: 320px;
+    max-width: 380px;
+    flex: 1;
+  }
+}
+
+@media (min-width: 992px) and (max-width: 1199px) {
+  /* Large Tablet/Small Desktop: 2-3 columns */
+  .project-column {
+    min-width: 300px;
+    max-width: 350px;
+    flex: 1;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  /* iPad/Tablet: 2 columns or scroll */
+  .project-column {
+    min-width: 280px;
+    max-width: 320px;
+    flex: 1;
+  }
+}
+
+@media (max-width: 767px) {
+  /* Mobile: Single column with scroll */
+  .project-column {
+    min-width: 280px;
+    max-width: none;
+    width: calc(100vw - 1.5rem);
+    flex: none;
+  }
+}
+
+/* Project Header - Responsive */
 .project-header {
   padding: 1rem;
   border-bottom: 1px solid #e9ecef;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  flex-shrink: 0; /* Prevent header from shrinking */
+  flex-shrink: 0;
+}
+
+@media (max-width: 767px) {
+  .project-header {
+    padding: 0.75rem;
+  }
+
+  .project-header h2 {
+    font-size: 1.1rem;
+  }
+
+  .project-actions {
+    gap: 0.25rem;
+  }
+
+  .project-actions button {
+    padding: 0.4rem;
+    font-size: 0.8rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  .project-header {
+    padding: 0.875rem;
+  }
+
+  .project-header h2 {
+    font-size: 1.15rem;
+  }
 }
 
 /* Scrollable content area */
@@ -34,12 +111,35 @@
   border-bottom: 1px solid #f0f0f0;
 }
 
-/* Status swimlanes container */
+/* Status swimlanes container - Responsive */
 .status-swimlanes {
   flex: 1;
   display: flex;
   flex-direction: column;
   min-height: 0; /* Allow shrinking */
+  padding: 0.75rem;
+  gap: 0.75rem;
+}
+
+@media (max-width: 767px) {
+  .status-swimlanes {
+    padding: 0.5rem;
+    gap: 0.5rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  .status-swimlanes {
+    padding: 0.625rem;
+    gap: 0.625rem;
+  }
+}
+
+@media (min-width: 1025px) {
+  .status-swimlanes {
+    padding: 1rem;
+    gap: 1rem;
+  }
 }
 
 .project-title h2 {

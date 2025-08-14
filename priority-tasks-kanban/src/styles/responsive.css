@@ -1,0 +1,208 @@
+/* Responsive Utilities */
+
+/* Container max-widths for different breakpoints */
+.container-fluid {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+@media (min-width: 576px) {
+  .container-fluid {
+    padding: 0 1.25rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .container-fluid {
+    padding: 0 1.5rem;
+  }
+}
+
+@media (min-width: 992px) {
+  .container-fluid {
+    padding: 0 2rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .container-fluid {
+    padding: 0 2.5rem;
+  }
+}
+
+/* Responsive text utilities */
+.text-responsive {
+  font-size: clamp(0.875rem, 2.5vw, 1rem);
+}
+
+.title-responsive {
+  font-size: clamp(1.25rem, 4vw, 1.75rem);
+}
+
+.subtitle-responsive {
+  font-size: clamp(1rem, 3vw, 1.25rem);
+}
+
+/* Responsive spacing utilities */
+.p-responsive {
+  padding: clamp(0.5rem, 2vw, 1rem);
+}
+
+.m-responsive {
+  margin: clamp(0.5rem, 2vw, 1rem);
+}
+
+.gap-responsive {
+  gap: clamp(0.5rem, 2vw, 1rem);
+}
+
+/* Responsive grid utilities */
+.grid-responsive {
+  display: grid;
+  gap: clamp(0.5rem, 2vw, 1rem);
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+@media (max-width: 767px) {
+  .grid-responsive {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Responsive flex utilities */
+.flex-responsive {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(0.5rem, 2vw, 1rem);
+}
+
+.flex-responsive > * {
+  flex: 1;
+  min-width: 280px;
+}
+
+@media (max-width: 767px) {
+  .flex-responsive {
+    flex-direction: column;
+  }
+  
+  .flex-responsive > * {
+    min-width: 100%;
+  }
+}
+
+/* Hide/show utilities for different screen sizes */
+.mobile-only {
+  display: block;
+}
+
+.tablet-only,
+.desktop-only {
+  display: none;
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  .mobile-only {
+    display: none;
+  }
+  
+  .tablet-only {
+    display: block;
+  }
+  
+  .desktop-only {
+    display: none;
+  }
+}
+
+@media (min-width: 1025px) {
+  .mobile-only,
+  .tablet-only {
+    display: none;
+  }
+  
+  .desktop-only {
+    display: block;
+  }
+}
+
+/* Responsive button utilities */
+.btn-responsive {
+  padding: clamp(0.5rem, 2vw, 0.75rem) clamp(1rem, 3vw, 1.5rem);
+  font-size: clamp(0.875rem, 2.5vw, 1rem);
+  border-radius: clamp(4px, 1vw, 6px);
+}
+
+/* Responsive card utilities */
+.card-responsive {
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+  border-radius: clamp(6px, 1.5vw, 8px);
+  margin-bottom: clamp(0.5rem, 2vw, 1rem);
+}
+
+/* Responsive scrollbar utilities */
+.scrollbar-thin {
+  scrollbar-width: thin;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+@media (max-width: 767px) {
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+}
+
+/* Touch-friendly utilities for mobile */
+@media (max-width: 767px) {
+  .touch-friendly {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  .touch-friendly-padding {
+    padding: 0.75rem;
+  }
+}
+
+/* Responsive overflow utilities */
+.overflow-responsive {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+@media (max-width: 767px) {
+  .overflow-responsive {
+    overflow-x: scroll;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Responsive aspect ratio utilities */
+.aspect-responsive {
+  aspect-ratio: 16/9;
+}
+
+@media (max-width: 767px) {
+  .aspect-responsive {
+    aspect-ratio: 4/3;
+  }
+}
+
+/* Responsive max-width utilities */
+.max-w-responsive {
+  max-width: min(100%, 1200px);
+  margin: 0 auto;
+}
+
+@media (max-width: 767px) {
+  .max-w-responsive {
+    max-width: 100%;
+  }
+}

@@ -1,30 +1,34 @@
-/* Kanban Board Layout */
+/* Kanban Board Layout - Responsive Design */
 .kanban-board {
-  height: 100%;
+  height: 100vh;
   display: flex;
   flex-direction: column;
   background: #f8f9fa;
+  overflow: hidden;
 }
 
-/* Unified Header - Single Row Design */
+/* Unified Header - Responsive Single Row Design */
 .unified-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.75rem 1.5rem;
+  padding: 0.75rem 1rem;
   background: white;
   border-bottom: 1px solid #e0e0e0;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   position: sticky;
   top: 0;
   z-index: 100;
+  flex-shrink: 0;
+  min-height: 60px;
 }
 
 .header-left {
   display: flex;
   align-items: center;
-  gap: 2rem;
+  gap: 1.5rem;
   flex: 1;
+  min-width: 0; /* Allow shrinking */
 }
 
 .header-right {
@@ -125,7 +129,74 @@
   font-weight: 500;
 }
 
-/* Toolbar Buttons */
+/* Header Responsive Design */
+@media (max-width: 768px) {
+  .unified-header {
+    padding: 0.5rem 0.75rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .header-left {
+    gap: 1rem;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .header-right {
+    gap: 0.25rem;
+    flex-wrap: wrap;
+  }
+
+  .app-title h1 {
+    font-size: 1.2rem;
+  }
+
+  .view-switcher {
+    order: 3;
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+
+  .toolbar-btn .btn-text {
+    display: none; /* Hide text on mobile, show only icons */
+  }
+
+  .toolbar-btn {
+    padding: 0.5rem;
+    min-width: 40px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  /* iPad/Tablet adjustments */
+  .unified-header {
+    padding: 0.75rem 1rem;
+  }
+
+  .header-left {
+    gap: 1.25rem;
+  }
+
+  .app-title h1 {
+    font-size: 1.3rem;
+  }
+
+  .toolbar-btn .btn-text {
+    font-size: 0.85rem;
+  }
+}
+
+@media (min-width: 1025px) {
+  /* Desktop - full features */
+  .unified-header {
+    padding: 0.75rem 1.5rem;
+  }
+
+  .header-left {
+    gap: 2rem;
+  }
+}
 .toolbar-btn {
   display: flex;
   align-items: center;
@@ -272,6 +343,7 @@
 }
 
 /* Kanban Columns */
+/* Kanban Columns - Fully Responsive */
 .kanban-columns {
   flex: 1;
   display: flex;
@@ -279,7 +351,42 @@
   padding: 1rem;
   overflow-x: auto;
   overflow-y: hidden;
-  align-items: flex-start; /* Align columns to top */
+  align-items: flex-start;
+  min-height: 0; /* Allow shrinking */
+  width: 100%;
+}
+
+/* Responsive column behavior */
+@media (min-width: 1400px) {
+  /* Large Desktop: Show all columns with equal width */
+  .kanban-columns {
+    gap: 1.5rem;
+    padding: 1.5rem;
+  }
+}
+
+@media (min-width: 1200px) and (max-width: 1399px) {
+  /* Desktop: Comfortable spacing */
+  .kanban-columns {
+    gap: 1.25rem;
+    padding: 1.25rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  /* Tablet/iPad: Adjust spacing */
+  .kanban-columns {
+    gap: 1rem;
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 767px) {
+  /* Mobile: Compact layout */
+  .kanban-columns {
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
 }
 
 /* Custom scrollbar for horizontal scrolling */
@@ -537,6 +644,7 @@
 }
 
 /* Modal Styles */
+/* Modal Styles - Responsive */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -559,6 +667,34 @@
   max-height: 90vh;
   overflow-y: auto;
   position: relative;
+  width: 100%;
+}
+
+/* Responsive modal sizing */
+@media (max-width: 767px) {
+  .modal-overlay {
+    padding: 0.5rem;
+  }
+  
+  .modal-content {
+    max-width: 95vw;
+    max-height: 95vh;
+    border-radius: 6px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  .modal-content {
+    max-width: 85vw;
+    max-height: 85vh;
+  }
+}
+
+@media (min-width: 1025px) {
+  .modal-content {
+    max-width: 80vw;
+    max-height: 80vh;
+  }
 }
 
 .sample-data-modal {

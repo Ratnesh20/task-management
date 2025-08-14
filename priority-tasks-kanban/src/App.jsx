@@ -4,6 +4,7 @@ import { TaskType, TaskStatus } from './models/types.js'
 import KanbanBoard from './components/KanbanBoard.jsx'
 import CalendarView from './components/CalendarView.jsx'
 import './App.css'
+import './styles/responsive.css'
 
 const ViewType = {
   KANBAN: 'kanban',
