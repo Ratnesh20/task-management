@@ -24,76 +24,128 @@ export function filterTasks(tasks, filters) {
       }
     }
 
+    // Priority filter
+    if (filters.priority) {
+      if (task.priority !== filters.priority) {
+        return false
+      }
+    }
+
+    // Status filter
+    if (filters.status) {
+      if (task.status !== filters.status) {
+        return false
+      }
+    }
+
+    // Project filter
+    if (filters.project) {
+      if (task.project_id !== filters.project) {
+        return false
+      }
+    }
+
+    // Task type filter
+    if (filters.type) {
+      if (task.type !== filters.type) {
+        return false
+      }
+    }
+
+    // Due date filter
+    if (filters.dueDate) {
+      const now = new Date()
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+      const tomorrow = new Date(today)
+      tomorrow.setDate(tomorrow.getDate() + 1)
+      
+      const thisWeekStart = new Date(today)
+      thisWeekStart.setDate(today.getDate() - today.getDay())
+      const thisWeekEnd = new Date(thisWeekStart)
+      thisWeekEnd.setDate(thisWeekStart.getDate() + 6)
+      
+      const nextWeekStart = new Date(thisWeekEnd)
+      nextWeekStart.setDate(thisWeekEnd.getDate() + 1)
+      const nextWeekEnd = new Date(nextWeekStart)
+      nextWeekEnd.setDate(nextWeekStart.getDate() + 6)
+
+      switch (filters.dueDate) {
+        case 'overdue':
+          if (!task.due_datetime || new Date(task.due_datetime) >= today) {
+            return false
+          }
+          break
+        case 'today':
+          if (!task.due_datetime) return false
+          const taskDate = new Date(task.due_datetime)
+          if (taskDate < today || taskDate >= tomorrow) {
+            return false
+          }
+          break
+        case 'tomorrow':
+          if (!task.due_datetime) return false
+          const taskDateTomorrow = new Date(task.due_datetime)
+          const dayAfterTomorrow = new Date(tomorrow)
+          dayAfterTomorrow.setDate(tomorrow.getDate() + 1)
+          if (taskDateTomorrow < tomorrow || taskDateTomorrow >= dayAfterTomorrow) {
+            return false
+          }
+          break
+        case 'this_week':
+          if (!task.due_datetime) return false
+          const taskDateThisWeek = new Date(task.due_datetime)
+          if (taskDateThisWeek < thisWeekStart || taskDateThisWeek > thisWeekEnd) {
+            return false
+          }
+          break
+        case 'next_week':
+          if (!task.due_datetime) return false
+          const taskDateNextWeek = new Date(task.due_datetime)
+          if (taskDateNextWeek < nextWeekStart || taskDateNextWeek > nextWeekEnd) {
+            return false
+          }
+          break
+        case 'no_due_date':
+          if (task.due_datetime) {
+            return false
+          }
+          break
+      }
+    }
+
     // Date range filter (for time-based tasks)
     if (filters.dateRange && (filters.dateRange.start || filters.dateRange.end)) {
       if (!task.due_datetime) {
         // If task has no due date but date filter is applied, exclude it
         return false
       }
-
-      const taskDate = parseISO(task.due_datetime)
       
-      if (filters.dateRange.start && filters.dateRange.end) {
-        // Both start and end dates provided
-        const startDate = startOfDay(parseISO(filters.dateRange.start))
-        const endDate = endOfDay(parseISO(filters.dateRange.end))
+      try {
+        const taskDate = parseISO(task.due_datetime)
         
-        if (!isWithinInterval(taskDate, { start: startDate, end: endDate })) {
-          return false
+        if (filters.dateRange.start && filters.dateRange.end) {
+          // Both start and end dates provided
+          const startDate = startOfDay(parseISO(filters.dateRange.start))
+          const endDate = endOfDay(parseISO(filters.dateRange.end))
+          
+          if (!isWithinInterval(taskDate, { start: startDate, end: endDate })) {
+            return false
+          }
+        } else if (filters.dateRange.start) {
+          // Only start date provided
+          const startDate = startOfDay(parseISO(filters.dateRange.start))
+          if (taskDate < startDate) {
+            return false
+          }
+        } else if (filters.dateRange.end) {
+          // Only end date provided
+          const endDate = endOfDay(parseISO(filters.dateRange.end))
+          if (taskDate > endDate) {
+            return false
+          }
         }
-      } else if (filters.dateRange.start) {
-        // Only start date provided
-        const startDate = startOfDay(parseISO(filters.dateRange.start))
-        if (taskDate < startDate) {
-          return false
-        }
-      } else if (filters.dateRange.end) {
-        // Only end date provided
-        const endDate = endOfDay(parseISO(filters.dateRange.end))
-        if (taskDate > endDate) {
-          return false
-        }
-      }
-    }
-
-    // Priority filter
-    if (filters.priority && filters.priority.length > 0) {
-      if (!filters.priority.includes(task.priority)) {
-        return false
-      }
-    }
-
-    // Status filter (including special statuses)
-    if (filters.status && filters.status.length > 0) {
-      const taskStatuses = [task.status]
-      
-      // Add special status indicators
-      if (isTaskOverdue(task)) {
-        taskStatuses.push('OVERDUE')
-      }
-      if (isTaskScheduled(task)) {
-        taskStatuses.push('SCHEDULED')
-      }
-      
-      const hasMatchingStatus = filters.status.some(filterStatus => 
-        taskStatuses.includes(filterStatus)
-      )
-      
-      if (!hasMatchingStatus) {
-        return false
-      }
-    }
-
-    // Task type filter
-    if (filters.type && filters.type.length > 0) {
-      if (!filters.type.includes(task.type)) {
-        return false
-      }
-    }
-
-    // Project filter
-    if (filters.projects && filters.projects.length > 0) {
-      if (!filters.projects.includes(task.project_id)) {
+      } catch (error) {
+        console.warn('Error parsing task due date:', task.due_datetime, error)
         return false
       }
     }
@@ -197,10 +249,11 @@ export function createDefaultFilters() {
   return {
     search: '',
     dateRange: { start: '', end: '' },
-    priority: [],
-    status: [],
-    type: [],
-    projects: [],
+    priority: '', // Changed from array to string for single selection
+    status: '', // Changed from array to string for single selection
+    type: '', // Changed from array to string for single selection
+    project: '', // Changed from projects array to single project string
+    dueDate: '', // Added due date filter
     tags: []
   }
 }
@@ -217,10 +270,11 @@ export function hasActiveFilters(filters) {
     filters.search ||
     filters.dateRange?.start ||
     filters.dateRange?.end ||
-    (filters.priority && filters.priority.length > 0) ||
-    (filters.status && filters.status.length > 0) ||
-    (filters.type && filters.type.length > 0) ||
-    (filters.projects && filters.projects.length > 0) ||
+    filters.priority ||
+    filters.status ||
+    filters.type ||
+    filters.project ||
+    filters.dueDate ||
     (filters.tags && filters.tags.length > 0)
   )
 }
@@ -238,6 +292,45 @@ export function getActiveFiltersSummary(filters, projects = []) {
     summary.push(`Search: "${filters.search}"`)
   }
   
+  if (filters.priority) {
+    const priorityNames = {
+      'H': 'High',
+      'M': 'Medium', 
+      'L': 'Low'
+    }
+    summary.push(`Priority: ${priorityNames[filters.priority] || filters.priority}`)
+  }
+  
+  if (filters.status) {
+    summary.push(`Status: ${filters.status}`)
+  }
+  
+  if (filters.project) {
+    const project = projects.find(p => p.id === filters.project)
+    summary.push(`Project: ${project ? project.name : 'Unknown'}`)
+  }
+  
+  if (filters.type) {
+    const typeNames = {
+      'priority': 'Priority Tasks',
+      'time_based': 'Time-Based Tasks',
+      'recurring': 'Recurring Tasks'
+    }
+    summary.push(`Type: ${typeNames[filters.type] || filters.type}`)
+  }
+  
+  if (filters.dueDate) {
+    const dueDateNames = {
+      'overdue': 'Overdue',
+      'today': 'Due Today',
+      'tomorrow': 'Due Tomorrow',
+      'this_week': 'Due This Week',
+      'next_week': 'Due Next Week',
+      'no_due_date': 'No Due Date'
+    }
+    summary.push(`Due: ${dueDateNames[filters.dueDate] || filters.dueDate}`)
+  }
+  
   if (filters.dateRange?.start || filters.dateRange?.end) {
     if (filters.dateRange.start && filters.dateRange.end) {
       summary.push(`Date: ${filters.dateRange.start} to ${filters.dateRange.end}`)
@@ -246,29 +339,6 @@ export function getActiveFiltersSummary(filters, projects = []) {
     } else if (filters.dateRange.end) {
       summary.push(`Date: until ${filters.dateRange.end}`)
     }
-  }
-  
-  if (filters.priority && filters.priority.length > 0) {
-    summary.push(`Priority: ${filters.priority.join(', ')}`)
-  }
-  
-  if (filters.status && filters.status.length > 0) {
-    summary.push(`Status: ${filters.status.join(', ')}`)
-  }
-  
-  if (filters.type && filters.type.length > 0) {
-    const typeNames = filters.type.map(type => 
-      type === 'TIME' ? 'Time-based' : 'Priority-based'
-    )
-    summary.push(`Type: ${typeNames.join(', ')}`)
-  }
-  
-  if (filters.projects && filters.projects.length > 0) {
-    const projectNames = filters.projects.map(projectId => {
-      const project = projects.find(p => p.id === projectId)
-      return project ? project.name : projectId
-    })
-    summary.push(`Projects: ${projectNames.join(', ')}`)
   }
   
   if (filters.tags && filters.tags.length > 0) {

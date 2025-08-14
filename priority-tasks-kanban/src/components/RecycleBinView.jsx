@@ -22,10 +22,10 @@ const RecycleBinView = ({ isVisible, onClose, onRestore }) => {
     }
   }
 
-  const handleRestore = async (deletionId) => {
+  const handleRestore = (deletionId) => {
     setLoading(true)
     try {
-      const result = await recycleBinService.restoreProject(deletionId)
+      const result = recycleBinService.restoreProject(deletionId)
       alert(`Restored project "${result.projectName}" with ${result.taskCount} tasks`)
       loadRecycleBinData()
       if (onRestore) {
@@ -39,7 +39,7 @@ const RecycleBinView = ({ isVisible, onClose, onRestore }) => {
     }
   }
 
-  const handlePermanentDelete = async (deletionId) => {
+  const handlePermanentDelete = (deletionId) => {
     const item = recycleBinData.projects.find(p => p.id === deletionId)
     if (!item) return
 
@@ -48,7 +48,7 @@ const RecycleBinView = ({ isVisible, onClose, onRestore }) => {
     if (window.confirm(message)) {
       setLoading(true)
       try {
-        await recycleBinService.permanentlyDelete(deletionId)
+        recycleBinService.permanentlyDelete(deletionId)
         alert(`Permanently deleted project "${item.project.name}"`)
         loadRecycleBinData()
       } catch (error) {
@@ -60,7 +60,7 @@ const RecycleBinView = ({ isVisible, onClose, onRestore }) => {
     }
   }
 
-  const handleClearAll = async () => {
+  const handleClearAll = () => {
     const stats = recycleBinService.getRecycleBinStats()
     if (stats.isEmpty) {
       alert('Recycle bin is already empty')
@@ -72,7 +72,7 @@ const RecycleBinView = ({ isVisible, onClose, onRestore }) => {
     if (window.confirm(message)) {
       setLoading(true)
       try {
-        await recycleBinService.clearRecycleBin()
+        recycleBinService.clearRecycleBin()
         alert('Recycle bin cleared successfully')
         loadRecycleBinData()
       } catch (error) {

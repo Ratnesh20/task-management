@@ -17,6 +17,16 @@ export class Project {
     this.updated_at = updated_at || new Date().toISOString()
   }
 
+  // Getter for name (alias for title for backward compatibility)
+  get name() {
+    return this.title
+  }
+
+  // Setter for name (alias for title for backward compatibility)
+  set name(value) {
+    this.title = value
+  }
+
   // Update project and set updated_at timestamp
   update(updates) {
     Object.assign(this, updates)
@@ -29,6 +39,7 @@ export class Project {
     return {
       id: this.id,
       title: this.title,
+      name: this.title, // Include name for backward compatibility
       description: this.description,
       order: this.order,
       created_at: this.created_at,

@@ -1,4 +1,6 @@
 import { dataService } from './DataService.js'
+import { Project } from '../models/Project.js'
+import { Task } from '../models/Task.js'
 
 /**
  * RecycleBinService - Manages soft deletion and recovery of projects and tasks
@@ -107,15 +109,17 @@ class RecycleBinService {
       // Generate new IDs to avoid conflicts
       const newProjectId = `project_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
 
-      // Restore project
-      const restoredProject = {
+      // Prepare project data for restoration
+      const projectData = {
         ...deletionRecord.project,
         id: newProjectId,
         restored_at: new Date().toISOString(),
         restored_from_deletion: deletionRecord.id
       }
-      delete restoredProject.original_id
+      delete projectData.original_id
 
+      // Create proper Project instance
+      const restoredProject = new Project(projectData)
       dataService.projects.set(newProjectId, restoredProject)
 
       // Restore tasks with new IDs
@@ -123,16 +127,19 @@ class RecycleBinService {
       deletionRecord.tasks.forEach(taskData => {
         const newTaskId = `task_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
 
-        const restoredTask = {
+        // Prepare task data for restoration
+        const restoredTaskData = {
           ...taskData,
           id: newTaskId,
           project_id: newProjectId,
           restored_at: new Date().toISOString(),
           restored_from_deletion: deletionRecord.id
         }
-        delete restoredTask.original_id
-        delete restoredTask.original_project_id
+        delete restoredTaskData.original_id
+        delete restoredTaskData.original_project_id
 
+        // Create proper Task instance
+        const restoredTask = new Task(restoredTaskData)
         dataService.tasks.set(newTaskId, restoredTask)
         restoredTasks.push(restoredTask)
       })
@@ -147,7 +154,7 @@ class RecycleBinService {
       return {
         success: true,
         newProjectId,
-        projectName: restoredProject.name,
+        projectName: restoredProject.name, // Use name getter
         taskCount: restoredTasks.length,
         restoredTasks
       }
