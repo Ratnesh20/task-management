@@ -3,8 +3,9 @@ import { DndContext, DragOverlay, closestCenter } from '@dnd-kit/core'
 import { SortableContext, horizontalListSortingStrategy } from '@dnd-kit/sortable'
 import { dataService } from '../services/DataService.js'
 import { timeManager } from '../services/TimeManager.js'
-import { filterTasks, createDefaultFilters } from '../utils/taskFilters.js'
+import { filterTasks, createDefaultFilters, hasActiveFilters, getActiveFiltersSummary } from '../utils/filterUtils.js'
 import { getCurrentTasksSummary } from '../utils/currentTaskLogic.js'
+import presetService from '../services/PresetService.js'
 import ProjectColumn from './ProjectColumn.jsx'
 import TaskCard from './TaskCard.jsx'
 import TaskDetail from './TaskDetail.jsx'
@@ -25,6 +26,7 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
   const [showSettings, setShowSettings] = useState(false)
   const [selectedProjectId, setSelectedProjectId] = useState(null)
   const [filters, setFilters] = useState(createDefaultFilters())
+  const [presets, setPresets] = useState([])
   const [showFilters, setShowFilters] = useState(false)
   const [currentTime, setCurrentTime] = useState(new Date())
   const filterDropdownRef = useRef(null)
@@ -83,6 +85,7 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
   const loadData = () => {
     setProjects(dataService.getAllProjects())
     setAllTasks(dataService.getAllTasks())
+    setPresets(presetService.getAllPresets())
   }
 
   const handleDragStart = (event) => {
@@ -172,6 +175,40 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
     setShowFilters(false)
   }
 
+  // Preset management functions
+  const handlePresetSave = (name, filters) => {
+    try {
+      presetService.savePreset(name, filters)
+      setPresets(presetService.getAllPresets())
+    } catch (error) {
+      alert(`Error saving preset: ${error.message}`)
+    }
+  }
+
+  const handlePresetLoad = (preset) => {
+    setFilters(preset.filters)
+  }
+
+  const handlePresetDelete = (name) => {
+    if (window.confirm(`Are you sure you want to delete the preset "${name}"?`)) {
+      try {
+        presetService.deletePreset(name)
+        setPresets(presetService.getAllPresets())
+      } catch (error) {
+        alert(`Error deleting preset: ${error.message}`)
+      }
+    }
+  }
+
+  const handlePresetRename = (oldName, newName) => {
+    try {
+      presetService.renamePreset(oldName, newName)
+      setPresets(presetService.getAllPresets())
+    } catch (error) {
+      alert(`Error renaming preset: ${error.message}`)
+    }
+  }
+
   const handleTaskClick = (task) => {
     setSelectedTask(task)
   }
@@ -180,17 +217,10 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
     return filteredTasks.filter(task => task.project_id === projectId && !task.archived)
   }
 
-  const hasActiveFilters = () => {
-    return filters.taskType !== 'all' ||
-           filters.priority !== 'all' ||
-           filters.status !== 'all' ||
-           filters.projectId !== 'all' ||
-           filters.keyword.trim() !== '' ||
-           filters.dateFrom !== '' ||
-           filters.dateTo !== '' ||
-           filters.showOverdueOnly ||
-           filters.showArchived
-  }
+  // This function is now replaced by the imported hasActiveFilters from filterUtils
+  // const hasActiveFilters = () => {
+  //   return hasActiveFilters(filters)
+  // }
 
   // Get urgent tasks summary for header
   const getUrgentTasksSummary = () => {
@@ -266,112 +296,15 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
         </div>
         
         <div className="header-right">
-          {/* Compact Filter Dropdown */}
-          <div className="filter-dropdown" ref={filterDropdownRef}>
-            <button 
-              className={`toolbar-btn ${showFilters ? 'active' : ''}`}
-              onClick={() => setShowFilters(!showFilters)}
-              title="Toggle filters"
-            >
-              <span className="btn-icon">⚙️</span>
-              <span className="btn-text">Filters</span>
-              {hasActiveFilters() && <span className="filter-dot"></span>}
-            </button>
-            
-            {showFilters && (
-              <div className="filter-dropdown-menu">
-                <div className="filter-section">
-                  <label>Status:</label>
-                  <select 
-                    value={filters.status}
-                    onChange={(e) => handleFiltersChange({
-                      ...filters,
-                      status: e.target.value
-                    })}
-                  >
-                    <option value="all">All Status</option>
-                    <option value="To Do">To Do</option>
-                    <option value="In Progress">In Progress</option>
-                    <option value="Completed">Completed</option>
-                  </select>
-                </div>
-                
-                <div className="filter-section">
-                  <label>Type:</label>
-                  <select 
-                    value={filters.taskType}
-                    onChange={(e) => handleFiltersChange({
-                      ...filters,
-                      taskType: e.target.value
-                    })}
-                  >
-                    <option value="all">All Types</option>
-                    <option value="Time">Time-based</option>
-                    <option value="Priority">Priority-based</option>
-                  </select>
-                </div>
-                
-                <div className="filter-section">
-                  <label>Priority:</label>
-                  <select 
-                    value={filters.priority}
-                    onChange={(e) => handleFiltersChange({
-                      ...filters,
-                      priority: e.target.value
-                    })}
-                  >
-                    <option value="all">All Priorities</option>
-                    <option value="High">High</option>
-                    <option value="Medium">Medium</option>
-                    <option value="Low">Low</option>
-                  </select>
-                </div>
-
-                <div className="filter-section">
-                  <label>Project:</label>
-                  <select 
-                    value={filters.projectId}
-                    onChange={(e) => handleFiltersChange({
-                      ...filters,
-                      projectId: e.target.value
-                    })}
-                  >
-                    <option value="all">All Projects</option>
-                    {projects.map(project => (
-                      <option key={project.id} value={project.id}>
-                        {project.title}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="filter-section">
-                  <label className="checkbox-label">
-                    <input
-                      type="checkbox"
-                      checked={filters.showOverdueOnly}
-                      onChange={(e) => handleFiltersChange({
-                        ...filters,
-                        showOverdueOnly: e.target.checked
-                      })}
-                    />
-                    Show overdue only
-                  </label>
-                </div>
-                
-                {hasActiveFilters() && (
-                  <div className="filter-actions">
-                    <button 
-                      className="clear-filters-btn"
-                      onClick={clearAllFilters}
-                    >
-                      Clear All
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+          <button 
+            className={`toolbar-btn ${showFilters ? 'active' : ''}`}
+            onClick={() => setShowFilters(!showFilters)}
+            title="Toggle filters"
+          >
+            <span className="btn-icon">🔍</span>
+            <span className="btn-text">Filters</span>
+            {hasActiveFilters(filters) && <span className="filter-dot"></span>}
+          </button>
           
           <button 
             className="toolbar-btn"
@@ -393,6 +326,41 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
         </div>
       </div>
 
+      {/* Filter Panel */}
+      <FilterPanel
+        projects={projects}
+        filters={filters}
+        onFiltersChange={handleFiltersChange}
+        presets={presets}
+        onPresetSave={handlePresetSave}
+        onPresetLoad={handlePresetLoad}
+        onPresetDelete={handlePresetDelete}
+        onPresetRename={handlePresetRename}
+        isVisible={showFilters}
+        onToggle={() => setShowFilters(!showFilters)}
+      />
+
+      {/* Active Filters Summary */}
+      {hasActiveFilters(filters) && (
+        <div className="active-filters-summary">
+          <div className="summary-content">
+            <span className="summary-label">Active filters:</span>
+            {getActiveFiltersSummary(filters, projects).map((summary, index) => (
+              <span key={index} className="filter-summary-item">
+                {summary}
+              </span>
+            ))}
+            <button 
+              className="clear-all-filters-btn"
+              onClick={() => setFilters(createDefaultFilters())}
+              title="Clear all filters"
+            >
+              Clear All
+            </button>
+          </div>
+        </div>
+      )}
+
       <DndContext
         collisionDetection={closestCenter}
         onDragStart={handleDragStart}
@@ -412,6 +380,7 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
                 onDeleteProject={() => handleDeleteProject(project.id)}
                 onTaskClick={handleTaskClick}
                 currentTime={currentTime}
+                searchTerm={filters.search}
               />
             ))}
           </SortableContext>
@@ -419,7 +388,7 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
 
         <DragOverlay>
           {activeTask ? (
-            <TaskCard task={activeTask} isDragging currentTime={currentTime} />
+            <TaskCard task={activeTask} isDragging currentTime={currentTime} searchTerm={filters.search} />
           ) : null}
         </DragOverlay>
       </DndContext>

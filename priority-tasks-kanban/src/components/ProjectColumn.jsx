@@ -14,7 +14,8 @@ export default function ProjectColumn({
   onCreateTask, 
   onDeleteProject, 
   onTaskClick,
-  currentTime = new Date() 
+  currentTime = new Date(),
+  searchTerm = ''
 }) {
   const [completedExpanded, setCompletedExpanded] = useState(false)
 
@@ -165,6 +166,7 @@ function StatusSwimlane({
               currentTime={currentTime}
               isCurrentTask={task.id === currentTaskId}
               onClick={() => onTaskClick && onTaskClick(task)}
+              searchTerm={searchTerm}
             />
           ))}
         </SortableContext>
@@ -224,6 +226,7 @@ function CompletedSwimlane({
                 currentTime={currentTime}
                 isCurrentTask={task.id === currentTaskId}
                 onClick={() => onTaskClick && onTaskClick(task)}
+                searchTerm={searchTerm}
               />
             ))}
           </SortableContext>

@@ -1,9 +1,10 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { TaskType } from '../models/types.js'
 import { getPriorityLabel, getPriorityClass } from '../utils/taskSorting.js'
 import { format } from 'date-fns'
+import SearchHighlight from './SearchHighlight.jsx'
 import './TaskCard.css'
 
 export default function TaskCard({ 
@@ -11,7 +12,8 @@ export default function TaskCard({
   isDragging = false, 
   currentTime = new Date(),
   isCurrentTask = false,
-  onClick 
+  onClick,
+  searchTerm = ''
 }) {
   const {
     attributes,
@@ -52,46 +54,16 @@ export default function TaskCard({
 
   const subtaskProgress = getSubtaskProgress()
 
-  const [mouseDownTime, setMouseDownTime] = useState(null)
-  const [mouseDownPosition, setMouseDownPosition] = useState(null)
-
-  // Handle mouse down to track timing and position
-  const handleMouseDown = (e) => {
-    setMouseDownTime(Date.now())
-    setMouseDownPosition({ x: e.clientX, y: e.clientY })
-  }
-
-  // Handle task click (for editing)
-  const handleTaskClick = (e) => {
-    // Don't trigger if clicking on interactive elements
-    if (e.target.closest('button, a, input, select, textarea')) return
-    
-    // Don't trigger if clicking on drag handle
-    if (e.target.closest('.drag-handle')) return
-    
-    // Check if this was a quick click (not a drag)
-    const clickTime = Date.now()
-    const timeDiff = mouseDownTime ? clickTime - mouseDownTime : 0
-    
-    // Check if mouse moved significantly (indicates drag)
-    let mouseMoved = false
-    if (mouseDownPosition) {
-      const moveDistance = Math.sqrt(
-        Math.pow(e.clientX - mouseDownPosition.x, 2) + 
-        Math.pow(e.clientY - mouseDownPosition.y, 2)
-      )
-      mouseMoved = moveDistance > 5 // 5px threshold
-    }
-    
-    // Only trigger click if it was quick and mouse didn't move much
-    if (timeDiff < 200 && !mouseMoved && onClick) {
-      e.preventDefault()
-      e.stopPropagation()
+  // Handle edit button click
+  const handleEditClick = (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    if (onClick) {
       onClick(task)
     }
   }
 
-  // Handle task double-click (alternative way to edit)
+  // Handle task double-click as alternative
   const handleTaskDoubleClick = (e) => {
     e.preventDefault()
     e.stopPropagation()
@@ -105,40 +77,61 @@ export default function TaskCard({
       ref={setNodeRef}
       style={style}
       {...attributes}
-      {...listeners}
       className={`task-card ${colorState} ${task.type} ${isDragging ? 'dragging' : ''} ${statusIndicator ? statusIndicator : ''} ${isCurrentTask ? 'current-task' : ''}`}
-      onMouseDown={handleMouseDown}
-      onClick={handleTaskClick}
       onDoubleClick={handleTaskDoubleClick}
-      title="Quick click to edit • Hold and drag to move"
+      title="Double-click to edit • Drag handle to move • Click edit button"
     >
-      <div className="task-header">
-        <h4 className="task-title">{task.title}</h4>
-        <div className="task-badges">
-          {task.type === TaskType.TIME && (
-            <span className="task-type-badge time">⏰</span>
-          )}
-          {task.type === TaskType.PRIORITY && (
-            <span className={`priority-badge ${getPriorityClass(task.priority)}`}>
-              {getPriorityLabel(task.priority)}
-            </span>
-          )}
-          {isOverdue && (
-            <span className="overdue-badge">Overdue</span>
-          )}
-          {/* Add a subtle edit indicator */}
-          <span className="edit-indicator" title="Click to edit task">✏️</span>
-          {isApproaching && !isOverdue && (
-            <span className="approaching-badge">Due Soon</span>
-          )}
-          {isScheduled && (
-            <span className="scheduled-badge">Scheduled</span>
-          )}
+      {/* Dedicated Drag Handle */}
+      <div 
+        className="drag-handle"
+        {...listeners}
+        title="Drag to move task"
+      >
+        ⋮⋮
+      </div>
+      
+      {/* Content Area - No drag listeners */}
+      <div className="task-content">
+        <div className="task-header">
+          <h4 className="task-title">
+            <SearchHighlight text={task.title} searchTerm={searchTerm} />
+          </h4>
+          <button 
+            className="edit-button"
+            onClick={handleEditClick}
+            title="Edit task"
+            type="button"
+          >
+            Edit
+          </button>
         </div>
+      
+      <div className="task-badges">
+        {task.type === TaskType.TIME && (
+          <span className="task-type-badge time">⏰</span>
+        )}
+        {task.type === TaskType.PRIORITY && (
+          <span className={`priority-badge ${getPriorityClass(task.priority)}`}>
+            {getPriorityLabel(task.priority)}
+          </span>
+        )}
+        {isOverdue && (
+          <span className="overdue-badge">Overdue</span>
+        )}
+        {/* Add a subtle edit indicator */}
+        <span className="edit-indicator" title="Double-click to edit">✏️</span>
+        {isApproaching && !isOverdue && (
+          <span className="approaching-badge">Due Soon</span>
+        )}
+        {isScheduled && (
+          <span className="scheduled-badge">Scheduled</span>
+        )}
       </div>
 
       {task.description && (
-        <p className="task-description">{task.description}</p>
+        <p className="task-description">
+          <SearchHighlight text={task.description} searchTerm={searchTerm} />
+        </p>
       )}
 
       {task.due_datetime && (
@@ -203,6 +196,7 @@ export default function TaskCard({
           </div>
         )}
       </div>
+      </div> {/* Close task-content */}
     </div>
   )
 }
