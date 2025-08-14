@@ -165,6 +165,11 @@ export default function KanbanBoard() {
     setFilters(newFilters)
   }
 
+  const clearAllFilters = () => {
+    setFilters(createDefaultFilters())
+    setShowFilters(false)
+  }
+
   const handleTaskClick = (task) => {
     setSelectedTask(task)
   }
@@ -255,10 +260,10 @@ export default function KanbanBoard() {
                 <div className="filter-section">
                   <label>Status:</label>
                   <select 
-                    value={filters.status.length === 1 ? filters.status[0] : 'all'}
+                    value={filters.status}
                     onChange={(e) => handleFiltersChange({
                       ...filters,
-                      status: e.target.value === 'all' ? [] : [e.target.value]
+                      status: e.target.value
                     })}
                   >
                     <option value="all">All Status</option>
@@ -271,10 +276,10 @@ export default function KanbanBoard() {
                 <div className="filter-section">
                   <label>Type:</label>
                   <select 
-                    value={filters.type.length === 1 ? filters.type[0] : 'all'}
+                    value={filters.taskType}
                     onChange={(e) => handleFiltersChange({
                       ...filters,
-                      type: e.target.value === 'all' ? [] : [e.target.value]
+                      taskType: e.target.value
                     })}
                   >
                     <option value="all">All Types</option>
@@ -286,10 +291,10 @@ export default function KanbanBoard() {
                 <div className="filter-section">
                   <label>Priority:</label>
                   <select 
-                    value={filters.priority.length === 1 ? filters.priority[0] : 'all'}
+                    value={filters.priority}
                     onChange={(e) => handleFiltersChange({
                       ...filters,
-                      priority: e.target.value === 'all' ? [] : [e.target.value]
+                      priority: e.target.value
                     })}
                   >
                     <option value="all">All Priorities</option>
@@ -297,6 +302,38 @@ export default function KanbanBoard() {
                     <option value="Medium">Medium</option>
                     <option value="Low">Low</option>
                   </select>
+                </div>
+
+                <div className="filter-section">
+                  <label>Project:</label>
+                  <select 
+                    value={filters.projectId}
+                    onChange={(e) => handleFiltersChange({
+                      ...filters,
+                      projectId: e.target.value
+                    })}
+                  >
+                    <option value="all">All Projects</option>
+                    {projects.map(project => (
+                      <option key={project.id} value={project.id}>
+                        {project.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="filter-section">
+                  <label className="checkbox-label">
+                    <input
+                      type="checkbox"
+                      checked={filters.showOverdueOnly}
+                      onChange={(e) => handleFiltersChange({
+                        ...filters,
+                        showOverdueOnly: e.target.checked
+                      })}
+                    />
+                    Show overdue only
+                  </label>
                 </div>
                 
                 {hasActiveFilters() && (

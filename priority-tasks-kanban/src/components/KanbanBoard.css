@@ -183,6 +183,20 @@
   box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.1);
 }
 
+.checkbox-label {
+  display: flex !important;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem !important;
+  font-weight: 500 !important;
+  cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+}
+
 .filter-actions {
   margin-top: 0.75rem;
   padding-top: 0.75rem;
@@ -363,6 +377,14 @@
   .filter-section select:focus {
     border-color: #64b5f6;
     box-shadow: 0 0 0 2px rgba(100, 181, 246, 0.1);
+  }
+  
+  .checkbox-label {
+    color: #e0e0e0 !important;
+  }
+  
+  .checkbox-label input[type="checkbox"] {
+    accent-color: #64b5f6;
   }
   
   .filter-actions {
