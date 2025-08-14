@@ -9,6 +9,7 @@ import presetService from '../services/PresetService.js'
 // Try to re-enable UndoService first
 import undoService from '../services/UndoService.js'
 import archiveService from '../services/ArchiveService.js'
+import recycleBinService from '../services/RecycleBinService.js'
 import ProjectColumn from './ProjectColumn.jsx'
 import TaskCard from './TaskCard.jsx'
 import TaskDetail from './TaskDetail.jsx'
@@ -16,6 +17,7 @@ import CreateTaskModal from './CreateTaskModal.jsx'
 import CreateProjectModal from './CreateProjectModal.jsx'
 import FilterPanel from './FilterPanel.jsx'
 import ArchiveView from './ArchiveView.jsx'
+import RecycleBinView from './RecycleBinView.jsx'
 import UndoSnackbar from './UndoSnackbar.jsx'
 import Settings from './Settings.jsx'
 import './KanbanBoard.css'
@@ -30,29 +32,35 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
   const [showCreateProject, setShowCreateProject] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
   const [showArchive, setShowArchive] = useState(false)
+  const [showRecycleBin, setShowRecycleBin] = useState(false)
   const [selectedProjectId, setSelectedProjectId] = useState(null)
   const [filters, setFilters] = useState(createDefaultFilters())
   const [presets, setPresets] = useState([])
   const [showFilters, setShowFilters] = useState(false)
+  const [showHamburgerMenu, setShowHamburgerMenu] = useState(false)
   const [currentTime, setCurrentTime] = useState(new Date())
   const filterDropdownRef = useRef(null)
+  const hamburgerMenuRef = useRef(null)
 
-  // Handle click outside filter dropdown
+  // Handle click outside filter dropdown and hamburger menu
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (filterDropdownRef.current && !filterDropdownRef.current.contains(event.target)) {
         setShowFilters(false)
       }
+      if (hamburgerMenuRef.current && !hamburgerMenuRef.current.contains(event.target)) {
+        setShowHamburgerMenu(false)
+      }
     }
 
-    if (showFilters) {
+    if (showFilters || showHamburgerMenu) {
       document.addEventListener('mousedown', handleClickOutside)
     }
 
     return () => {
       document.removeEventListener('mousedown', handleClickOutside)
     }
-  }, [showFilters])
+  }, [showFilters, showHamburgerMenu])
 
   // Load data on component mount
   useEffect(() => {
@@ -208,6 +216,39 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
     setSelectedTask(task)
   }
 
+  // Handle keyboard navigation for hamburger menu
+  const handleHamburgerKeyDown = (event) => {
+    if (event.key === 'Escape') {
+      setShowHamburgerMenu(false)
+    }
+  }
+
+  // Get archived tasks count safely
+  const getArchivedTasksCount = () => {
+    try {
+      if (archiveService && typeof archiveService.getArchivedTasksCount === 'function') {
+        return archiveService.getArchivedTasksCount()
+      }
+      // Fallback: count archived tasks manually
+      const allTasks = dataService.getAllTasks()
+      return allTasks.filter(task => task.archived && !task.deleted).length
+    } catch (error) {
+      console.warn('Error getting archived tasks count:', error)
+      return 0
+    }
+  }
+
+  // Get recycle bin count safely
+  const getRecycleBinCount = () => {
+    try {
+      const stats = recycleBinService.getRecycleBinStats()
+      return stats.totalProjects
+    } catch (error) {
+      console.warn('Error getting recycle bin count:', error)
+      return 0
+    }
+  }
+
   // Archive and Delete handlers
   const handleClearCompleted = (projectId) => {
     const result = archiveService.archiveCompletedTasks(projectId)
@@ -236,24 +277,33 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
   }
 
   const handleDeleteProject = (projectId) => {
-    if (window.confirm('Are you sure you want to delete this project? This action cannot be undone.')) {
+    const project = dataService.getProject(projectId)
+    const projectTasks = dataService.getTasksByProject(projectId)
+    
+    if (!project) {
+      alert('Project not found')
+      return
+    }
+    
+    const taskCount = projectTasks.length
+    const message = taskCount > 0 
+      ? `Are you sure you want to delete "${project.name}"?\n\nThis project contains ${taskCount} task${taskCount === 1 ? '' : 's'}. The project and all its tasks will be moved to the recycle bin and can be restored later.`
+      : `Are you sure you want to delete "${project.name}"?\n\nThis action will move the project to the recycle bin where it can be restored later.`
+
+    if (window.confirm(message)) {
       try {
-        const project = dataService.getProject(projectId)
-        const projectTasks = dataService.getTasksByProject(projectId)
-        
-        if (!project) {
-          throw new Error('Project not found')
-        }
-
-        // Create undo action before deleting
-        undoService.createProjectDeleteUndo(
-          project, 
-          projectTasks, 
-          `Project "${project.name}" deleted`
+        // Use soft delete for all projects (with or without tasks)
+        const result = recycleBinService.softDeleteProject(
+          projectId, 
+          taskCount > 0 ? 'User deleted project with tasks' : 'User deleted empty project'
         )
-
-        // Delete project and all its tasks
-        dataService.deleteProject(projectId)
+        
+        // Show success message
+        const successMessage = taskCount > 0 
+          ? `Project "${result.projectName}" and ${result.taskCount} task${result.taskCount === 1 ? '' : 's'} moved to recycle bin.`
+          : `Project "${result.projectName}" moved to recycle bin.`
+        
+        alert(successMessage)
         loadData()
       } catch (error) {
         console.error('Error deleting project:', error)
@@ -370,32 +420,93 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
             {hasActiveFilters(filters) && <span className="filter-dot"></span>}
           </button>
 
-          <button 
-            className="toolbar-btn"
-            onClick={() => setShowArchive(true)}
-            title="View archived tasks"
-          >
-            <span className="btn-icon">📦</span>
-            <span className="btn-text">Archive</span>
-          </button>
-          
-          <button 
-            className="toolbar-btn"
-            onClick={() => setShowSettings(true)}
-            title="Settings"
-          >
-            <span className="btn-icon">⚙️</span>
-            <span className="btn-text">Settings</span>
-          </button>
-          
-          <button 
-            className="toolbar-btn primary"
-            onClick={() => setShowCreateProject(true)}
-            title="Create new project"
-          >
-            <span className="btn-icon">+</span>
-            <span className="btn-text">New Project</span>
-          </button>
+          {/* Hamburger Menu */}
+          <div className="hamburger-menu-container" ref={hamburgerMenuRef}>
+            <button 
+              className={`toolbar-btn hamburger-btn ${showHamburgerMenu ? 'active' : ''}`}
+              onClick={() => setShowHamburgerMenu(!showHamburgerMenu)}
+              onKeyDown={handleHamburgerKeyDown}
+              title="Menu"
+              aria-expanded={showHamburgerMenu}
+              aria-haspopup="true"
+            >
+              <span className="btn-icon">☰</span>
+              <span className="btn-text">Menu</span>
+              {/* Show indicator if there are archived items or recycle bin items */}
+              {(getArchivedTasksCount() > 0 || getRecycleBinCount() > 0) && (
+                <span className="menu-indicator" title={`${getArchivedTasksCount()} archived, ${getRecycleBinCount()} in recycle bin`}></span>
+              )}
+            </button>
+
+            {showHamburgerMenu && (
+              <div 
+                className="hamburger-dropdown"
+                role="menu"
+                aria-label="Main menu"
+                onKeyDown={handleHamburgerKeyDown}
+              >
+                <button 
+                  className="dropdown-item"
+                  onClick={() => {
+                    setShowArchive(true)
+                    setShowHamburgerMenu(false)
+                  }}
+                  title="View archived tasks"
+                  role="menuitem"
+                >
+                  <span className="dropdown-icon">📦</span>
+                  <span className="dropdown-text">Archive</span>
+                  {getArchivedTasksCount() > 0 && (
+                    <span className="dropdown-badge">{getArchivedTasksCount()}</span>
+                  )}
+                </button>
+
+                <button 
+                  className="dropdown-item"
+                  onClick={() => {
+                    setShowRecycleBin(true)
+                    setShowHamburgerMenu(false)
+                  }}
+                  title="View recycle bin"
+                  role="menuitem"
+                >
+                  <span className="dropdown-icon">🗑️</span>
+                  <span className="dropdown-text">Recycle Bin</span>
+                  {getRecycleBinCount() > 0 && (
+                    <span className="dropdown-badge">{getRecycleBinCount()}</span>
+                  )}
+                </button>
+
+                <button 
+                  className="dropdown-item"
+                  onClick={() => {
+                    setShowSettings(true)
+                    setShowHamburgerMenu(false)
+                  }}
+                  title="Settings"
+                  role="menuitem"
+                >
+                  <span className="dropdown-icon">⚙️</span>
+                  <span className="dropdown-text">Settings</span>
+                </button>
+
+                <div className="dropdown-divider" role="separator"></div>
+
+                <button 
+                  className="dropdown-item primary"
+                  onClick={() => {
+                    setShowCreateProject(true)
+                    setShowHamburgerMenu(false)
+                  }}
+                  title="Create new project"
+                  role="menuitem"
+                >
+                  <span className="dropdown-icon">+</span>
+                  <span className="dropdown-text">New Project</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -541,6 +652,15 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
         <ArchiveView
           onClose={() => setShowArchive(false)}
           onTaskRestore={handleRestoreTask}
+        />
+      )}
+
+      {/* Recycle Bin View */}
+      {showRecycleBin && (
+        <RecycleBinView
+          isVisible={showRecycleBin}
+          onClose={() => setShowRecycleBin(false)}
+          onRestore={() => loadData()}
         />
       )}
 

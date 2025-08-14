@@ -130,12 +130,25 @@ export class DataService {
     // Check if project has tasks
     const projectTasks = this.getTasksByProject(id)
     if (projectTasks.length > 0) {
-      throw new Error('Cannot delete project with existing tasks')
+      throw new Error('Cannot delete project with existing tasks. Use soft delete instead.')
     }
 
     this.projects.delete(id)
     this.saveToStorage()
     return true
+  }
+
+  /**
+   * Soft delete a project (moved to RecycleBinService)
+   * This method is deprecated - use RecycleBinService.softDeleteProject instead
+   * @param {string} id - Project ID
+   * @deprecated Use RecycleBinService.softDeleteProject instead
+   */
+  softDeleteProject(id) {
+    console.warn('DataService.softDeleteProject is deprecated. Use RecycleBinService.softDeleteProject instead.')
+    // Import here to avoid circular dependency
+    const recycleBinService = require('./RecycleBinService.js').default
+    return recycleBinService.softDeleteProject(id)
   }
 
   // Task CRUD operations

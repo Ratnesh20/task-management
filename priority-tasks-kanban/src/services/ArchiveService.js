@@ -388,6 +388,15 @@ class ArchiveService {
   }
 
   /**
+   * Get total count of archived tasks
+   * @returns {number} Total number of archived tasks
+   */
+  getArchivedTasksCount() {
+    const archivedTasks = this.getArchivedTasks()
+    return archivedTasks.length
+  }
+
+  /**
    * Get archived tasks count by project
    * @returns {Object} Object with project IDs as keys and counts as values
    */
