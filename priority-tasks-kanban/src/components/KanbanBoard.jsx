@@ -6,12 +6,16 @@ import { timeManager } from '../services/TimeManager.js'
 import { filterTasks, createDefaultFilters, hasActiveFilters, getActiveFiltersSummary } from '../utils/filterUtils.js'
 import { getCurrentTasksSummary } from '../utils/currentTaskLogic.js'
 import presetService from '../services/PresetService.js'
+import undoService from '../services/UndoService.js'
+import archiveService from '../services/ArchiveService.js'
 import ProjectColumn from './ProjectColumn.jsx'
 import TaskCard from './TaskCard.jsx'
 import TaskDetail from './TaskDetail.jsx'
 import CreateTaskModal from './CreateTaskModal.jsx'
 import CreateProjectModal from './CreateProjectModal.jsx'
 import FilterPanel from './FilterPanel.jsx'
+import ArchiveView from './ArchiveView.jsx'
+import UndoSnackbar from './UndoSnackbar.jsx'
 import Settings from './Settings.jsx'
 import './KanbanBoard.css'
 
@@ -24,6 +28,7 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
   const [showCreateTask, setShowCreateTask] = useState(false)
   const [showCreateProject, setShowCreateProject] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
+  const [showArchive, setShowArchive] = useState(false)
   const [selectedProjectId, setSelectedProjectId] = useState(null)
   const [filters, setFilters] = useState(createDefaultFilters())
   const [presets, setPresets] = useState([])
@@ -155,17 +160,6 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
     loadData()
   }
 
-  const handleDeleteProject = (projectId) => {
-    if (window.confirm('Are you sure you want to delete this project? This action cannot be undone.')) {
-      try {
-        dataService.deleteProject(projectId)
-        loadData()
-      } catch (error) {
-        alert(`Cannot delete project: ${error.message}`)
-      }
-    }
-  }
-
   const handleFiltersChange = (newFilters) => {
     setFilters(newFilters)
   }
@@ -211,6 +205,75 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
 
   const handleTaskClick = (task) => {
     setSelectedTask(task)
+  }
+
+  // Archive and Delete handlers
+  const handleClearCompleted = (projectId) => {
+    const result = archiveService.archiveCompletedTasks(projectId)
+    if (result.success > 0) {
+      loadData() // Refresh data to show updated state
+    }
+  }
+
+  const handleDeleteTask = (taskId, reason = 'Task deleted') => {
+    try {
+      const task = dataService.getTask(taskId)
+      if (!task) {
+        throw new Error('Task not found')
+      }
+
+      // Create undo action before deleting
+      undoService.createTaskDeleteUndo(task, reason)
+      
+      // Mark task as deleted (soft delete)
+      dataService.deleteTask(taskId)
+      loadData()
+    } catch (error) {
+      console.error('Error deleting task:', error)
+      alert(`Error deleting task: ${error.message}`)
+    }
+  }
+
+  const handleDeleteProject = (projectId) => {
+    if (window.confirm('Are you sure you want to delete this project? This action cannot be undone.')) {
+      try {
+        const project = dataService.getProject(projectId)
+        const projectTasks = dataService.getTasksByProject(projectId)
+        
+        if (!project) {
+          throw new Error('Project not found')
+        }
+
+        // Create undo action before deleting
+        undoService.createProjectDeleteUndo(
+          project, 
+          projectTasks, 
+          `Project "${project.name}" deleted`
+        )
+
+        // Delete project and all its tasks
+        dataService.deleteProject(projectId)
+        loadData()
+      } catch (error) {
+        console.error('Error deleting project:', error)
+        alert(`Error deleting project: ${error.message}`)
+      }
+    }
+  }
+
+  const handleArchiveTask = (taskId, reason = 'Task archived') => {
+    try {
+      archiveService.archiveTask(taskId, reason)
+      loadData()
+    } catch (error) {
+      console.error('Error archiving task:', error)
+      alert(`Error archiving task: ${error.message}`)
+    }
+  }
+
+  const handleRestoreTask = (tasks) => {
+    // Tasks restored from archive view
+    loadData() // Refresh to show restored tasks
   }
 
   const getTasksByProject = (projectId) => {
@@ -305,6 +368,15 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
             <span className="btn-text">Filters</span>
             {hasActiveFilters(filters) && <span className="filter-dot"></span>}
           </button>
+
+          <button 
+            className="toolbar-btn"
+            onClick={() => setShowArchive(true)}
+            title="View archived tasks"
+          >
+            <span className="btn-icon">📦</span>
+            <span className="btn-text">Archive</span>
+          </button>
           
           <button 
             className="toolbar-btn"
@@ -378,6 +450,7 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
                 tasks={getTasksByProject(project.id)}
                 onCreateTask={() => handleCreateTask(project.id)}
                 onDeleteProject={() => handleDeleteProject(project.id)}
+                onClearCompleted={handleClearCompleted}
                 onTaskClick={handleTaskClick}
                 currentTime={currentTime}
                 searchTerm={filters.search}
@@ -462,6 +535,16 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
           </div>
         </div>
       )}
+
+      {showArchive && (
+        <ArchiveView
+          onClose={() => setShowArchive(false)}
+          onTaskRestore={handleRestoreTask}
+        />
+      )}
+
+      {/* Undo Snackbar for delete operations */}
+      <UndoSnackbar />
     </div>
   )
 }

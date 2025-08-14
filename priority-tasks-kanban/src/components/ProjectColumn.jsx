@@ -14,6 +14,7 @@ export default function ProjectColumn({
   onCreateTask, 
   onDeleteProject, 
   onTaskClick,
+  onClearCompleted,
   currentTime = new Date(),
   searchTerm = ''
 }) {
@@ -116,9 +117,11 @@ export default function ProjectColumn({
             completedCount={completedCount}
             completedExpanded={completedExpanded}
             onToggleExpanded={() => setCompletedExpanded(!completedExpanded)}
+            onClearCompleted={onClearCompleted}
             currentTime={currentTime}
             currentTaskId={currentTask?.id}
             onTaskClick={handleTaskClick}
+            searchTerm={searchTerm}
           />
         </div>
       </div>
@@ -187,9 +190,11 @@ function CompletedSwimlane({
   completedCount, 
   completedExpanded, 
   onToggleExpanded,
+  onClearCompleted,
   currentTime,
   currentTaskId,
-  onTaskClick
+  onTaskClick,
+  searchTerm = ''
 }) {
   const statusId = `status__${projectId}__${TaskStatus.COMPLETED.replace(/ /g, '_')}`
   
@@ -199,14 +204,31 @@ function CompletedSwimlane({
 
   return (
     <div className={`status-swimlane completed ${completedExpanded ? 'expanded' : ''}`}>
-      <div 
-        className="status-header clickable"
-        onClick={onToggleExpanded}
-      >
-        <h3>Completed ({completedCount})</h3>
-        <span className={`expand-icon ${completedExpanded ? 'expanded' : ''}`}>
-          ▼
-        </span>
+      <div className="status-header-container">
+        <div 
+          className="status-header clickable"
+          onClick={onToggleExpanded}
+        >
+          <h3>Completed ({completedCount})</h3>
+          <span className={`expand-icon ${completedExpanded ? 'expanded' : ''}`}>
+            ▼
+          </span>
+        </div>
+        
+        {completedCount > 0 && completedExpanded && onClearCompleted && (
+          <button
+            className="clear-completed-btn"
+            onClick={(e) => {
+              e.stopPropagation()
+              if (window.confirm(`Archive all ${completedCount} completed tasks? They can be restored from the Archive.`)) {
+                onClearCompleted(projectId)
+              }
+            }}
+            title="Archive all completed tasks"
+          >
+            Clear Completed
+          </button>
+        )}
       </div>
       
       {/* Always present droppable area */}
