@@ -13,7 +13,7 @@ import CreateProjectModal from './CreateProjectModal.jsx'
 import FilterPanel from './FilterPanel.jsx'
 import './KanbanBoard.css'
 
-export default function KanbanBoard() {
+export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
   const [projects, setProjects] = useState([])
   const [allTasks, setAllTasks] = useState([])
   const [filteredTasks, setFilteredTasks] = useState([])
@@ -211,9 +211,30 @@ export default function KanbanBoard() {
 
   return (
     <div className="kanban-board">
-      {/* Compact Toolbar */}
-      <div className="kanban-toolbar">
-        <div className="toolbar-left">
+      {/* Unified Header - Single Row */}
+      <div className="unified-header">
+        <div className="header-left">
+          <div className="app-title">
+            <h1>Priority Tasks</h1>
+          </div>
+          
+          <nav className="view-switcher">
+            <button
+              className={`view-button ${currentView === ViewType.KANBAN ? 'active' : ''}`}
+              onClick={() => onViewChange(ViewType.KANBAN)}
+              title="Kanban Board View"
+            >
+              📋 Kanban
+            </button>
+            <button
+              className={`view-button ${currentView === ViewType.CALENDAR ? 'active' : ''}`}
+              onClick={() => onViewChange(ViewType.CALENDAR)}
+              title="Calendar View"
+            >
+              📅 Calendar
+            </button>
+          </nav>
+          
           <div className="quick-stats">
             {hasActiveFilters() && (
               <span className="filter-indicator">
@@ -242,7 +263,7 @@ export default function KanbanBoard() {
           </div>
         </div>
         
-        <div className="toolbar-right">
+        <div className="header-right">
           {/* Compact Filter Dropdown */}
           <div className="filter-dropdown" ref={filterDropdownRef}>
             <button 

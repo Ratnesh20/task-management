@@ -5,7 +5,7 @@ import Calendar from './Calendar.jsx'
 import KanbanBoard from './KanbanBoard.jsx'
 import './CalendarView.css'
 
-export default function CalendarView({ currentTime = new Date() }) {
+export default function CalendarView({ currentTime = new Date(), currentView, onViewChange, ViewType }) {
   const [projects, setProjects] = useState([])
   const [allTasks, setAllTasks] = useState([])
   const [selectedDate, setSelectedDate] = useState(null)
@@ -59,24 +59,47 @@ export default function CalendarView({ currentTime = new Date() }) {
 
   return (
     <div className="calendar-view">
-      {/* Compact Toolbar */}
-      <div className="calendar-toolbar">
-        <div className="toolbar-left">
-          {selectedDate && (
-            <div className="date-filter-info">
-              <span className="filter-label">{dateFilter?.label}</span>
-              <button 
-                className="clear-filter-btn"
-                onClick={handleClearDateFilter}
-                title="Clear date filter"
-              >
-                ×
-              </button>
-            </div>
-          )}
+      {/* Unified Header - Single Row */}
+      <div className="unified-header">
+        <div className="header-left">
+          <div className="app-title">
+            <h1>Priority Tasks</h1>
+          </div>
+          
+          <nav className="view-switcher">
+            <button
+              className={`view-button ${currentView === ViewType.KANBAN ? 'active' : ''}`}
+              onClick={() => onViewChange(ViewType.KANBAN)}
+              title="Kanban Board View"
+            >
+              📋 Kanban
+            </button>
+            <button
+              className={`view-button ${currentView === ViewType.CALENDAR ? 'active' : ''}`}
+              onClick={() => onViewChange(ViewType.CALENDAR)}
+              title="Calendar View"
+            >
+              📅 Calendar
+            </button>
+          </nav>
+          
+          <div className="quick-stats">
+            {selectedDate && (
+              <div className="date-filter-info">
+                <span className="filter-label">{dateFilter?.label}</span>
+                <button 
+                  className="clear-filter-btn"
+                  onClick={handleClearDateFilter}
+                  title="Clear date filter"
+                >
+                  ×
+                </button>
+              </div>
+            )}
+          </div>
         </div>
         
-        <div className="toolbar-right">
+        <div className="header-right">
           <button
             className={`toolbar-btn ${showKanban ? 'active' : ''}`}
             onClick={() => setShowKanban(!showKanban)}

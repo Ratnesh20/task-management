@@ -81,34 +81,21 @@ function App() {
 
   return (
     <div className="app">
-      <header className="app-header">
-        <div className="header-content">
-          <div className="app-title">
-            <h1>Priority Tasks</h1>
-          </div>
-          
-          <nav className="view-switcher">
-            <button
-              className={`view-button ${currentView === ViewType.KANBAN ? 'active' : ''}`}
-              onClick={() => setCurrentView(ViewType.KANBAN)}
-              title="Kanban Board View"
-            >
-              📋 Kanban
-            </button>
-            <button
-              className={`view-button ${currentView === ViewType.CALENDAR ? 'active' : ''}`}
-              onClick={() => setCurrentView(ViewType.CALENDAR)}
-              title="Calendar View"
-            >
-              📅 Calendar
-            </button>
-          </nav>
-        </div>
-      </header>
-
       <main className="app-main">
-        {currentView === ViewType.KANBAN && <KanbanBoard />}
-        {currentView === ViewType.CALENDAR && <CalendarView />}
+        {currentView === ViewType.KANBAN && (
+          <KanbanBoard 
+            currentView={currentView}
+            onViewChange={setCurrentView}
+            ViewType={ViewType}
+          />
+        )}
+        {currentView === ViewType.CALENDAR && (
+          <CalendarView 
+            currentView={currentView}
+            onViewChange={setCurrentView}
+            ViewType={ViewType}
+          />
+        )}
       </main>
     </div>
   )

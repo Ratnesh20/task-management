@@ -72,52 +72,54 @@ export default function ProjectColumn({
         </div>
       </div>
 
-      {/* Current Task Bubble */}
-      {currentTask && (
-        <div className="current-task-section">
-          <CurrentTaskBubble
-            task={currentTask}
-            allProjectTasks={tasks}
+      <div className="project-content">
+        {/* Current Task Bubble */}
+        {currentTask && (
+          <div className="current-task-section">
+            <CurrentTaskBubble
+              task={currentTask}
+              allProjectTasks={tasks}
+              currentTime={currentTime}
+              onClick={() => handleTaskClick(currentTask)}
+            />
+          </div>
+        )}
+
+        <div className="status-swimlanes">
+          {/* To Do Swimlane */}
+          <StatusSwimlane
+            projectId={project.id}
+            status={TaskStatus.TODO}
+            tasks={tasksByStatus[TaskStatus.TODO]}
+            title="To Do"
             currentTime={currentTime}
-            onClick={() => handleTaskClick(currentTask)}
+            currentTaskId={currentTask?.id}
+            onTaskClick={handleTaskClick}
+          />
+
+          {/* In Progress Swimlane */}
+          <StatusSwimlane
+            projectId={project.id}
+            status={TaskStatus.IN_PROGRESS}
+            tasks={tasksByStatus[TaskStatus.IN_PROGRESS]}
+            title="In Progress"
+            currentTime={currentTime}
+            currentTaskId={currentTask?.id}
+            onTaskClick={handleTaskClick}
+          />
+
+          {/* Completed Swimlane */}
+          <CompletedSwimlane
+            projectId={project.id}
+            tasks={tasksByStatus[TaskStatus.COMPLETED]}
+            completedCount={completedCount}
+            completedExpanded={completedExpanded}
+            onToggleExpanded={() => setCompletedExpanded(!completedExpanded)}
+            currentTime={currentTime}
+            currentTaskId={currentTask?.id}
+            onTaskClick={handleTaskClick}
           />
         </div>
-      )}
-
-      <div className="status-swimlanes">
-        {/* To Do Swimlane */}
-        <StatusSwimlane
-          projectId={project.id}
-          status={TaskStatus.TODO}
-          tasks={tasksByStatus[TaskStatus.TODO]}
-          title="To Do"
-          currentTime={currentTime}
-          currentTaskId={currentTask?.id}
-          onTaskClick={handleTaskClick}
-        />
-
-        {/* In Progress Swimlane */}
-        <StatusSwimlane
-          projectId={project.id}
-          status={TaskStatus.IN_PROGRESS}
-          tasks={tasksByStatus[TaskStatus.IN_PROGRESS]}
-          title="In Progress"
-          currentTime={currentTime}
-          currentTaskId={currentTask?.id}
-          onTaskClick={handleTaskClick}
-        />
-
-        {/* Completed Swimlane */}
-        <CompletedSwimlane
-          projectId={project.id}
-          tasks={tasksByStatus[TaskStatus.COMPLETED]}
-          completedCount={completedCount}
-          completedExpanded={completedExpanded}
-          onToggleExpanded={() => setCompletedExpanded(!completedExpanded)}
-          currentTime={currentTime}
-          currentTaskId={currentTask?.id}
-          onTaskClick={handleTaskClick}
-        />
       </div>
     </div>
   )

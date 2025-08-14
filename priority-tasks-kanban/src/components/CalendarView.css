@@ -6,8 +6,8 @@
   background: #f8f9fa;
 }
 
-/* Clean Toolbar Design */
-.calendar-toolbar {
+/* Unified Header - Single Row Design */
+.unified-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -15,18 +15,77 @@
   background: white;
   border-bottom: 1px solid #e0e0e0;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
 
-.toolbar-left {
+.header-left {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 2rem;
+  flex: 1;
 }
 
-.toolbar-right {
+.header-right {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+}
+
+/* App Title */
+.app-title h1 {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #333;
+}
+
+/* View Switcher */
+.view-switcher {
+  display: flex;
+  background: #f8f9fa;
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.view-button {
+  background: transparent;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #666;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.view-button:hover {
+  background: #e9ecef;
+  color: #333;
+}
+
+.view-button.active {
+  background: #2196f3;
+  color: white;
+  box-shadow: 0 1px 3px rgba(33, 150, 243, 0.3);
+}
+
+.view-button.active:hover {
+  background: #1976d2;
+}
+
+/* Quick Stats */
+.quick-stats {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.85rem;
 }
 
 /* Date Filter Info */

@@ -7,7 +7,7 @@
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  max-height: 80vh;
+  height: calc(100vh - 120px); /* Fixed height based on viewport minus header */
 }
 
 .project-header {
@@ -16,6 +16,30 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  flex-shrink: 0; /* Prevent header from shrinking */
+}
+
+/* Scrollable content area */
+.project-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0;
+}
+
+/* Current task section - fixed at top */
+.current-task-section {
+  padding: 1rem;
+  flex-shrink: 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+/* Status swimlanes container */
+.status-swimlanes {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0; /* Allow shrinking */
 }
 
 .project-title h2 {
@@ -170,13 +194,66 @@
 
 .task-list {
   min-height: 60px;
+  max-height: 300px; /* Limit individual swimlane height */
+  overflow-y: auto;
+  overflow-x: hidden;
   border-radius: 4px;
   transition: background-color 0.2s;
+  padding: 0.5rem;
 }
 
 .task-list.drag-over {
   background: #e3f2fd;
   border: 2px dashed #2196f3;
+}
+
+/* Custom scrollbar styling for task lists */
+.task-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.task-list::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.task-list::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.task-list::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Firefox scrollbar */
+.task-list {
+  scrollbar-width: thin;
+  scrollbar-color: #c1c1c1 #f1f1f1;
+}
+
+/* Custom scrollbar for main project content */
+.project-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.project-content::-webkit-scrollbar-track {
+  background: #f8f9fa;
+  border-radius: 4px;
+}
+
+.project-content::-webkit-scrollbar-thumb {
+  background: #dee2e6;
+  border-radius: 4px;
+}
+
+.project-content::-webkit-scrollbar-thumb:hover {
+  background: #adb5bd;
+}
+
+.project-content {
+  scrollbar-width: thin;
+  scrollbar-color: #dee2e6 #f8f9fa;
 }
 
 .empty-status {
@@ -220,6 +297,33 @@
   background: #28a745;
 }
 
+/* Responsive design for mobile */
+@media (max-width: 768px) {
+  .project-column {
+    min-width: 280px;
+    max-width: 320px;
+    height: calc(100vh - 140px); /* Adjust for mobile header */
+  }
+  
+  .task-list {
+    max-height: 200px; /* Smaller max height on mobile */
+    padding: 0.25rem;
+  }
+  
+  .project-content::-webkit-scrollbar,
+  .task-list::-webkit-scrollbar {
+    width: 4px; /* Thinner scrollbar on mobile */
+  }
+  
+  .status-header {
+    padding: 0.4rem 0.6rem;
+  }
+  
+  .status-header h3 {
+    font-size: 0.8rem;
+  }
+}
+
 /* Dark mode support */
 @media (prefers-color-scheme: dark) {
   .project-column {
@@ -258,5 +362,38 @@
   .task-list.drag-over {
     background: #1a3a4a;
     border-color: #2196f3;
+  }
+  
+  /* Dark mode scrollbars */
+  .project-content::-webkit-scrollbar-track {
+    background: #3d3d3d;
+  }
+  
+  .project-content::-webkit-scrollbar-thumb {
+    background: #555;
+  }
+  
+  .project-content::-webkit-scrollbar-thumb:hover {
+    background: #666;
+  }
+  
+  .task-list::-webkit-scrollbar-track {
+    background: #3d3d3d;
+  }
+  
+  .task-list::-webkit-scrollbar-thumb {
+    background: #555;
+  }
+  
+  .task-list::-webkit-scrollbar-thumb:hover {
+    background: #666;
+  }
+  
+  .project-content {
+    scrollbar-color: #555 #3d3d3d;
+  }
+  
+  .task-list {
+    scrollbar-color: #555 #3d3d3d;
   }
 }
