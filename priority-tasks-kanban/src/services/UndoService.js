@@ -410,9 +410,15 @@ class UndoService {
 // Create singleton instance
 const undoService = new UndoService()
 
-// Cleanup expired undos every 5 minutes
-setInterval(() => {
-  undoService.cleanupExpiredUndos()
-}, 300000)
+// Cleanup expired undos every 5 minutes (only in browser environment)
+if (typeof window !== 'undefined') {
+  try {
+    setInterval(() => {
+      undoService.cleanupExpiredUndos()
+    }, 300000)
+  } catch (error) {
+    console.warn('Could not start undo cleanup interval:', error)
+  }
+}
 
 export default undoService

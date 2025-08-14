@@ -6,6 +6,7 @@ import { timeManager } from '../services/TimeManager.js'
 import { filterTasks, createDefaultFilters, hasActiveFilters, getActiveFiltersSummary } from '../utils/filterUtils.js'
 import { getCurrentTasksSummary } from '../utils/currentTaskLogic.js'
 import presetService from '../services/PresetService.js'
+// Try to re-enable UndoService first
 import undoService from '../services/UndoService.js'
 import archiveService from '../services/ArchiveService.js'
 import ProjectColumn from './ProjectColumn.jsx'
@@ -543,7 +544,7 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
         />
       )}
 
-      {/* Undo Snackbar for delete operations */}
+      {/* Re-enable UndoSnackbar */}
       <UndoSnackbar />
     </div>
   )

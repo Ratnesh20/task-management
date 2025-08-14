@@ -97,6 +97,7 @@ export default function ProjectColumn({
             currentTime={currentTime}
             currentTaskId={currentTask?.id}
             onTaskClick={handleTaskClick}
+            searchTerm={searchTerm}
           />
 
           {/* In Progress Swimlane */}
@@ -108,6 +109,7 @@ export default function ProjectColumn({
             currentTime={currentTime}
             currentTaskId={currentTask?.id}
             onTaskClick={handleTaskClick}
+            searchTerm={searchTerm}
           />
 
           {/* Completed Swimlane */}
@@ -137,7 +139,8 @@ function StatusSwimlane({
   expanded = false, 
   currentTime = new Date(),
   currentTaskId,
-  onTaskClick
+  onTaskClick,
+  searchTerm = ''
 }) {
   const statusId = `status__${projectId}__${status.replace(/ /g, '_')}`
   

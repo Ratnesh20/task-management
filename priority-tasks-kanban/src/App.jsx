@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { dataService } from './services/DataService.js'
-import { TaskType } from './models/types.js'
+import { TaskType, TaskStatus } from './models/types.js'
 import KanbanBoard from './components/KanbanBoard.jsx'
 import CalendarView from './components/CalendarView.jsx'
 import './App.css'
