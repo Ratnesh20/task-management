@@ -39,6 +39,7 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
   const [tempFilters, setTempFilters] = useState(createDefaultFilters()) // Temporary filters for editing
   const [presets, setPresets] = useState([])
   const [showFilters, setShowFilters] = useState(false)
+  const [filterDropdownPosition, setFilterDropdownPosition] = useState({ top: 0, right: 0 })
   const [showHamburgerMenu, setShowHamburgerMenu] = useState(false)
   const [currentTime, setCurrentTime] = useState(new Date())
   const filterDropdownRef = useRef(null)
@@ -153,6 +154,22 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
     setFilteredTasks(filtered)
   }, [allTasks, filters])
 
+  // Handle window resize to recalculate dropdown position
+  useEffect(() => {
+    const handleResize = () => {
+      if (showFilters && filterDropdownRef.current) {
+        const filterButton = filterDropdownRef.current.querySelector('.toolbar-btn')
+        if (filterButton) {
+          const position = calculateDropdownPosition(filterButton)
+          setFilterDropdownPosition(position)
+        }
+      }
+    }
+
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [showFilters])
+
   const loadData = () => {
     setProjects(dataService.getAllProjects())
     setAllTasks(dataService.getAllTasks())
@@ -224,6 +241,40 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
   const handleProjectCreated = () => {
     setShowCreateProject(false)
     loadData()
+  }
+
+  // Calculate filter dropdown position
+  const calculateDropdownPosition = (buttonElement) => {
+    const rect = buttonElement.getBoundingClientRect()
+    const viewportWidth = window.innerWidth
+    const viewportHeight = window.innerHeight
+    const isMobile = viewportWidth <= 768
+    
+    if (isMobile) {
+      // On mobile, position dropdown full width with small margins
+      return {
+        top: rect.bottom + 8,
+        left: 8,
+        right: 8,
+        width: viewportWidth - 16
+      }
+    }
+    
+    // Desktop positioning
+    let top = rect.bottom + 8
+    let right = viewportWidth - rect.right
+    
+    // Adjust if dropdown would go off screen
+    if (right < 0) {
+      right = 16 // Minimum margin from right edge
+    }
+    
+    // Adjust if dropdown would go below viewport
+    if (top + 400 > viewportHeight) { // Assuming max dropdown height of 400px
+      top = rect.top - 400 - 8 // Position above button
+    }
+    
+    return { top, right }
   }
 
   const handleFiltersChange = (newFilters) => {
@@ -384,6 +435,19 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
     loadData() // Refresh to show restored tasks
   }
 
+  // Get projects to display based on filter
+  const getDisplayedProjects = () => {
+    if (filters.project) {
+      // If a specific project is selected, show only that project
+      const selectedProject = projects.find(p => p.id === filters.project)
+      return selectedProject ? [selectedProject] : []
+    }
+    // If no project filter, show all projects
+    return projects
+  }
+
+  const displayedProjects = getDisplayedProjects()
+
   const getTasksByProject = (projectId) => {
     return filteredTasks.filter(task => task.project_id === projectId && !task.archived)
   }
@@ -459,9 +523,10 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
           </nav>
           
           <div className="quick-stats" role="status" aria-live="polite" aria-label="Task statistics">
-            {hasActiveFilters() && (
+            {hasActiveFilters(filters) && (
               <span className="filter-indicator" aria-label={`Showing ${filteredTasks.length} of ${allTasks.length} tasks with active filters`}>
                 {filteredTasks.length} of {allTasks.length} tasks
+                {filters.project && ` • ${displayedProjects.length} of ${projects.length} projects`}
               </span>
             )}
             {currentTasksInfo.totalCurrentTasks > 0 && (
@@ -490,10 +555,12 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
           <div className="filter-container" ref={filterDropdownRef}>
             <button 
               className={`toolbar-btn ${showFilters ? 'active' : ''}`}
-              onClick={() => {
+              onClick={(e) => {
                 if (!showFilters) {
-                  // When opening, sync temp filters with current filters
+                  // When opening, sync temp filters with current filters and calculate position
                   setTempFilters({...filters})
+                  const position = calculateDropdownPosition(e.currentTarget)
+                  setFilterDropdownPosition(position)
                 }
                 setShowFilters(!showFilters)
                 accessibilityService.announce(showFilters ? 'Filters closed' : 'Filters opened')
@@ -517,6 +584,18 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
                 className="filter-dropdown"
                 role="menu"
                 aria-label="Filter options"
+                style={{
+                  position: 'fixed',
+                  top: `${filterDropdownPosition.top}px`,
+                  ...(filterDropdownPosition.left !== undefined ? {
+                    left: `${filterDropdownPosition.left}px`,
+                    right: `${filterDropdownPosition.right}px`,
+                    width: `${filterDropdownPosition.width}px`
+                  } : {
+                    right: `${filterDropdownPosition.right}px`
+                  }),
+                  zIndex: 9999
+                }}
               >
                 <div className="filter-header">
                   <h3>Filter Tasks</h3>
@@ -837,12 +916,17 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
         >
-          <div className="kanban-columns" role="region" aria-label="Project columns">
+          <div 
+            className="kanban-columns" 
+            role="region" 
+            aria-label="Project columns"
+            data-single-project={displayedProjects.length === 1 ? "true" : "false"}
+          >
             <SortableContext 
-              items={projects.map(p => p.id)}
+              items={displayedProjects.map(p => p.id)}
               strategy={horizontalListSortingStrategy}
             >
-              {projects.map(project => (
+              {displayedProjects.map(project => (
                 <ProjectColumn
                   key={project.id}
                   project={project}
@@ -894,9 +978,25 @@ export default function KanbanBoard({ currentView, onViewChange, ViewType }) {
             </div>
           </div>
         )}
+
+        {projects.length > 0 && displayedProjects.length === 0 && filters.project && (
+          <div className="empty-state" role="status" aria-live="polite">
+            <h2>Project Not Found</h2>
+            <p>The selected project could not be found or may have been deleted.</p>
+            <button 
+              className="clear-filters-btn"
+              onClick={() => {
+                setFilters(createDefaultFilters())
+                accessibilityService.announce('Project filter cleared')
+              }}
+            >
+              Clear Project Filter
+            </button>
+          </div>
+        )}
       </main>
 
-      {projects.length > 0 && filteredTasks.length === 0 && hasActiveFilters() && (
+      {displayedProjects.length > 0 && filteredTasks.length === 0 && hasActiveFilters(filters) && (
         <div className="empty-state">
           <h2>No Tasks Match Your Filters</h2>
           <p>Try adjusting your filters to see more tasks.</p>

@@ -135,19 +135,24 @@
 }
 
 .filter-dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
   background: white;
   border: 1px solid #e0e0e0;
   border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-  z-index: 1000;
   min-width: 320px;
   max-width: 400px;
   max-height: 80vh;
   overflow-y: auto;
   animation: filterDropdownSlide 0.2s ease-out;
+}
+
+/* Position dropdown below the filter button */
+.filter-container .filter-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  left: auto;
+  z-index: 9999;
 }
 
 @keyframes filterDropdownSlide {
@@ -312,6 +317,39 @@
   border-color: #1976d2;
 }
 
+/* Single Project View */
+.kanban-columns:has(.project-column:only-child) {
+  justify-content: center;
+}
+
+.kanban-columns:has(.project-column:only-child) .project-column {
+  min-width: 400px;
+  max-width: 500px;
+  flex: 0 0 auto;
+}
+
+/* Fallback for browsers that don't support :has() */
+@supports not (selector(:has(*))) {
+  .kanban-columns[data-single-project="true"] {
+    justify-content: center;
+  }
+  
+  .kanban-columns[data-single-project="true"] .project-column {
+    min-width: 400px;
+    max-width: 500px;
+    flex: 0 0 auto;
+  }
+}
+
+/* Mobile adjustments for single project view */
+@media (max-width: 768px) {
+  .kanban-columns:has(.project-column:only-child) .project-column,
+  .kanban-columns[data-single-project="true"] .project-column {
+    min-width: 100%;
+    max-width: 100%;
+  }
+}
+
 /* Hamburger Menu Styles */
 .hamburger-menu-container {
   position: relative;
@@ -463,12 +501,18 @@
 
   /* Responsive filter dropdown */
   .filter-dropdown {
-    right: -16px;
-    left: -16px;
     min-width: auto;
-    width: calc(100vw - 32px);
+    width: calc(100vw - 16px);
     max-width: none;
     border-radius: 8px;
+  }
+  
+  /* Override positioning for mobile */
+  .filter-dropdown[style*="position: fixed"] {
+    left: 8px !important;
+    right: 8px !important;
+    width: calc(100vw - 16px) !important;
+    max-width: none !important;
   }
 
   .filter-header,
@@ -874,9 +918,9 @@ textarea:focus-visible,
   font-weight: 500;
 }
 
-/* Compact Filter Dropdown */
-.filter-dropdown {
-  position: relative;
+/* Compact styles */
+.btn-text {
+  font-weight: 500;
 }
 
 .filter-dot {
@@ -888,20 +932,6 @@ textarea:focus-visible,
   background: #f44336;
   border-radius: 50%;
   border: 1px solid white;
-}
-
-.filter-dropdown-menu {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  background: white;
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  padding: 1rem;
-  min-width: 200px;
-  z-index: 1000;
-  margin-top: 0.25rem;
 }
 
 .filter-section {
@@ -1302,13 +1332,6 @@ textarea:focus-visible,
     justify-content: center;
   }
   
-  .filter-dropdown-menu {
-    right: auto;
-    left: 0;
-    width: calc(100vw - 2rem);
-    max-width: 300px;
-  }
-  
   .kanban-columns {
     padding: 0.5rem;
     gap: 0.5rem;
@@ -1389,11 +1412,6 @@ textarea:focus-visible,
     background: #1976d2;
     border-color: #1976d2;
     color: white;
-  }
-  
-  .filter-dropdown-menu {
-    background: #2a2a2a;
-    border-color: #404040;
   }
   
   .filter-section label {
